@@ -21,4 +21,8 @@ if [ -z "$TARGET_DIR" ]; then
 fi
 
 cd "$REPO_DIR"
-exec node "$REPO_DIR/dist/cli.mjs" folder "$TARGET_DIR"
+if [ -f "$REPO_DIR/dist/cli.mjs" ]; then
+  exec node "$REPO_DIR/dist/cli.mjs" folder "$TARGET_DIR"
+else
+  exec node "$REPO_DIR/bin/lavish-axi.js" folder "$TARGET_DIR"
+fi
