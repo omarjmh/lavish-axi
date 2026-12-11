@@ -2684,7 +2684,9 @@ export async function loopCommand(args) {
   }
 
   const loop = await startFactoryLoop({ port, owner, statusUrl, openBrowser });
-  process.stdout.write(`Lavish Factory Loop running at ${loop.url}\nPress Ctrl+C to stop.\n`);
+  process.stdout.write(`Lavish Factory Loop\nLocal: ${loop.url}\n`);
+  if (loop.tailscaleUrl) process.stdout.write(`Phone (Tailscale): ${loop.tailscaleUrl}\n`);
+  process.stdout.write("Press Ctrl+C to stop.\n");
   await new Promise((resolve) => {
     const shutdown = async () => {
       await loop.close();

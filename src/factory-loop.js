@@ -1,5 +1,7 @@
 import { execFile, spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import http from "node:http";
 import { promisify } from "node:util";
 
@@ -455,7 +457,7 @@ async function executeAction({ itemType, repo, number, action, note }) {
   throw new Error(`Unsupported action "${action}" for ${itemType}`);
 }
 
-async function askClaudeAboutCard({ card, detail, question }) {
+async function askAboutCard({ card, detail, question, backend }) {
   const contextParts = [
     `Item: ${card.itemType.toUpperCase()} ${card.repo}#${card.number}`,
     `Title: ${card.title}`,
@@ -477,6 +479,40 @@ async function askClaudeAboutCard({ card, detail, question }) {
   const prompt = `${contextParts.join("\n")}\n\nOmar's question:\n${question}`;
   const sys =
     "You are Omar's concise engineering co-pilot inside Factory Loop. Give crisp, opinionated, high-signal answers (verdict first, key tradeoffs/risks, recommended next click). Never pad or flatter.";
+
+  if (backend === "codex") {
+    const dir = await mkdtemp(join(tmpdir(), "factory-loop-"));
+    const output = join(dir, "reply.txt");
+    try {
+      const call = execFileAsync(
+        "codex",
+        [
+          "exec",
+          "-c",
+          'approval_policy="never"',
+          "-c",
+          'service_tier="priority"',
+          "--skip-git-repo-check",
+          "--ephemeral",
+          "-s",
+          "read-only",
+          "-o",
+          output,
+          "-",
+        ],
+        { cwd: dir, timeout: 90_000, maxBuffer: 8 * 1024 * 1024 },
+      );
+      // An early process exit can close stdin before the prompt is written.
+      call.child.stdin.on("error", () => {});
+      call.child.stdin.end(sys + "\n\n" + prompt);
+      await call;
+      const reply = (await readFile(output, "utf8")).trim();
+      if (!reply) throw new Error("Codex returned an empty reply.");
+      return reply;
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
 
   return await new Promise((resolve, reject) => {
     const child = spawn(
@@ -556,9 +592,10 @@ export async function startFactoryLoop({
 
   app.get("/api/loop", async (req, res) => {
     try {
+      if (req.query.activity === "1") return res.json({ actionLog, tailscaleUrl });
       const force = req.query.refresh === "1" || !lastSnapshot;
       const data = force ? await refreshAll() : lastSnapshot;
-      res.json(data);
+      res.json({ ...data, tailscaleUrl });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
@@ -611,7 +648,8 @@ export async function startFactoryLoop({
 
   app.post("/api/ask", async (req, res) => {
     try {
-      const { card, question } = req.body || {};
+      const { card, question, backend = "codex" } = req.body || {};
+      if (!["codex", "claude"].includes(backend)) return res.status(400).json({ error: "Unknown Co-Pilot backend." });
       if (!card || !question) return res.status(400).json({ error: "card and question required." });
       const cacheKey = `${card.itemType}:${card.repo}#${card.number}`;
       let detail = detailCache.get(cacheKey)?.data;
@@ -619,7 +657,7 @@ export async function startFactoryLoop({
         detail = await fetchItemDetail(card.itemType, card.repo, card.number);
         detailCache.set(cacheKey, { at: Date.now(), data: detail });
       }
-      const reply = await askClaudeAboutCard({ card, detail, question });
+      const reply = await askAboutCard({ card, detail, question, backend });
       res.json({ ok: true, reply });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
@@ -628,13 +666,32 @@ export async function startFactoryLoop({
 
   const servers = [];
   const primaryServer = http.createServer(app);
-  await new Promise((resolve, reject) => {
-    primaryServer.once("error", reject);
-    primaryServer.listen(port, host, () => resolve());
-  });
+  let boundPort = port;
+  let tailscaleUrl = null;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await new Promise((resolve, reject) => {
+        const listening = () => {
+          primaryServer.off("error", failed);
+          resolve();
+        };
+        function failed(error) {
+          primaryServer.off("listening", listening);
+          reject(error);
+        }
+        primaryServer.once("error", failed);
+        primaryServer.once("listening", listening);
+        primaryServer.listen(boundPort, host);
+      });
+      break;
+    } catch (error) {
+      if (error.code !== "EADDRINUSE" || attempt >= 20 || boundPort >= 65535) throw error;
+      boundPort++;
+    }
+  }
+  boundPort = /** @type {import("node:net").AddressInfo} */ (primaryServer.address()).port;
   servers.push(primaryServer);
 
-  let tailscaleUrl = null;
   if (host === "127.0.0.1") {
     const ts = await detectTailscale().catch(() => null);
     if (ts && ts.ipv4 && ts.magicDnsName) {
@@ -642,23 +699,23 @@ export async function startFactoryLoop({
         const tsServer = http.createServer(app);
         await new Promise((resolve, reject) => {
           tsServer.once("error", reject);
-          tsServer.listen(port, ts.ipv4, () => resolve());
+          tsServer.listen(boundPort, ts.ipv4, () => resolve());
         });
         servers.push(tsServer);
-        tailscaleUrl = `http://${ts.magicDnsName}:${port}/`;
+        tailscaleUrl = `http://${ts.magicDnsName}:${boundPort}/`;
       } catch {
         // Tailscale listener is best-effort; loopback still works.
       }
     }
   }
 
-  const url = `http://${host}:${port}/`;
+  const url = `http://${host}:${boundPort}/`;
   if (openBrowser) open(url).catch(() => {});
 
   return {
     url,
     tailscaleUrl,
-    port,
+    port: boundPort,
     server: primaryServer,
     close: async () => {
       await Promise.all(servers.map((s) => new Promise((resolve) => s.close(() => resolve()))));

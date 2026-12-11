@@ -2,7 +2,10 @@
 <html lang="en" data-lighting="day">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <title>Factory Loop — Live Decisions</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1169,29 +1172,266 @@
         transform: translateY(0);
       }
 
+      * {
+        min-width: 0;
+      }
+      .choice-opt {
+        min-height: 44px;
+      }
+      .copilot-scrim,
+      #closePilot {
+        display: none;
+      }
+      .copilot-head {
+        flex-wrap: wrap;
+      }
+      .backend {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        background: var(--ks-paper-deep);
+        border-radius: 9px;
+      }
+      .cp-msg,
+      .lc-card,
+      .activity {
+        overflow-wrap: anywhere;
+      }
+      .activity {
+        color: var(--ks-ink);
+        background: var(--ks-paper);
+        width: min(460px, calc(100% - 24px));
+        max-height: 80dvh;
+        border: 1px solid var(--rule-strong);
+        border-radius: 18px;
+        box-shadow: var(--lift-2);
+        padding: 20px;
+      }
+      .activity::backdrop,
+      .copilot-scrim {
+        background: rgb(40 35 27 / 32%);
+      }
+      .activity header,
+      .phone-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .activity h2 {
+        font: 28px var(--font-serif);
+        margin: 0;
+      }
+      .activity ol {
+        list-style: none;
+        padding: 0;
+      }
+      .activity li,
+      .phone-row {
+        padding: 12px 0;
+        border-top: 1px solid var(--rule-strong);
+      }
+      .activity time {
+        display: block;
+        font: 11px var(--font-mono);
+        color: var(--ks-text-muted);
+        margin-bottom: 4px;
+      }
+      .activity a {
+        color: var(--ks-patina-deep);
+      }
+      .phone-row[hidden] {
+        display: none;
+      }
+      .phone-row input {
+        width: 100%;
+        font: 12px var(--font-mono);
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--rule);
+        padding: 8px;
+      }
       @media (max-width: 1080px) {
-        .shell {
-          grid-template-columns: 300px minmax(0, 1fr);
+        body {
+          display: flex;
+          flex-direction: column;
+          height: 100dvh;
         }
-        .copilot {
-          display: none;
+        .bar {
+          height: auto;
+          min-height: 52px;
+          padding-top: env(safe-area-inset-top);
+          flex: none;
+        }
+        .shell,
+        body.copilot-closed .shell {
+          flex: 1;
+          height: auto;
+          grid-template-columns: 280px minmax(0, 1fr);
         }
         .scenery {
-          left: 300px;
+          left: 280px;
           right: 0;
         }
+        .copilot {
+          position: fixed;
+          z-index: 42;
+          inset: auto 0 0;
+          margin: auto;
+          width: min(100%, 620px);
+          height: min(82dvh, 720px);
+          border: 1px solid var(--rule-strong);
+          border-radius: 22px 22px 0 0;
+          padding-bottom: env(safe-area-inset-bottom);
+          box-shadow: var(--lift-2);
+          animation: sheetIn 220ms var(--ease);
+        }
+        @keyframes sheetIn {
+          from {
+            transform: translateY(100%);
+          }
+        }
+        .copilot::before {
+          content: "";
+          width: 38px;
+          height: 4px;
+          flex: none;
+          border-radius: 3px;
+          margin: 8px auto 0;
+          background: var(--rule-strong);
+        }
+        .copilot-head {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          touch-action: pan-x;
+          padding: 8px 14px;
+        }
+        #closePilot {
+          display: inline-flex;
+          justify-self: end;
+        }
+        .backend {
+          justify-self: start;
+        }
+        .backend button {
+          padding-inline: 12px;
+        }
+        body:not(.copilot-closed) .copilot-scrim {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: 41;
+        }
+        .backend button,
+        .copilot button,
+        .activity button {
+          min-height: 44px;
+        }
+        .copilot-composer textarea,
+        .note-input {
+          font-size: 16px;
+        }
       }
-
-      @media (max-width: 780px) {
-        .shell {
-          grid-template-columns: 1fr;
+      @media (max-width: 860px) {
+        .bar {
+          gap: 4px;
+          padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+          flex-wrap: wrap;
+        }
+        .bar .line-pill,
+        .bar .brand-sub,
+        #lightingLabel,
+        .refresh-label {
+          display: none;
+        }
+        .bar .brand {
+          gap: 5px;
+        }
+        .bar .pill-btn {
+          padding: 0 8px;
+          min-height: 44px;
+          border-radius: 10px;
+        }
+        .shell,
+        body.copilot-closed .shell {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto minmax(0, 1fr);
         }
         .rail {
+          padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+          gap: 4px;
+          border: 0;
+          border-bottom: 1px solid var(--rule-strong);
+          overflow: visible;
+        }
+        .rail-hero,
+        .telemetry-card,
+        .kbd-foot,
+        .queue-title,
+        .queue-badge {
           display: none;
+        }
+        .scope-tabs {
+          padding: 2px;
+        }
+        .scope-tab {
+          min-height: 40px;
+        }
+        .queue-list {
+          flex: none;
+          flex-direction: row;
+          gap: 6px;
+          overflow: auto hidden;
+          padding: 2px;
+        }
+        .queue-list li {
+          flex: none;
+          max-width: 90%;
+        }
+        .queue-item {
+          display: flex;
+          border: 1px solid var(--rule);
+          border-radius: 22px;
+          gap: 6px;
+          padding: 4px 10px 4px 6px;
+          min-height: 44px;
+        }
+        .queue-item[aria-current="true"] {
+          background: var(--ks-paper-tint);
+          border-color: var(--ks-kinpaku-deep);
+        }
+        .queue-sub {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          display: block;
+        }
+        .stage {
+          padding: 12px max(10px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
+            max(10px, env(safe-area-inset-left));
         }
         .scenery {
           left: 0;
-          right: 0;
+        }
+        .lc-card {
+          padding: 16px;
+          gap: 12px;
+          border-radius: 16px;
+        }
+        .stage-top {
+          margin-bottom: 10px;
+        }
+        .nav-btn,
+        .action-row button {
+          min-height: 44px;
+        }
+        .nav-btn {
+          width: 44px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .copilot,
+        .lc-card {
+          animation: none;
         }
       }
     </style>
@@ -1208,11 +1448,16 @@
         <span id="lineStatusText">Connecting to rtx5090…</span>
       </span>
       <div class="spacer"></div>
-      <button type="button" class="pill-btn" id="btnRefresh">↻ Refresh</button>
-      <button type="button" class="pill-btn" id="btnLighting">
+      <button type="button" class="pill-btn" id="btnRefresh" aria-label="Refresh queue">
+        <span aria-hidden="true">↻</span><span class="refresh-label">Refresh</span>
+      </button>
+      <button type="button" class="pill-btn" id="btnLighting" aria-label="Switch lighting">
         <span id="lightingIcon">☀</span><span id="lightingLabel">Day</span>
       </button>
-      <button type="button" class="pill-btn" id="btnToggleCopilot" aria-pressed="true">Claude Co-Pilot</button>
+      <button type="button" class="pill-btn" id="btnActivity" aria-haspopup="dialog">Activity (0)</button>
+      <button type="button" class="pill-btn" id="btnToggleCopilot" aria-controls="pilot" aria-expanded="true">
+        Co-Pilot
+      </button>
     </header>
 
     <div class="shell">
@@ -1305,42 +1550,53 @@
       </main>
 
       <!-- Right Warm Co-Pilot Sidebar -->
-      <aside class="copilot">
+      <div class="copilot-scrim"></div>
+      <aside class="copilot" id="pilot" aria-label="Card Co-Pilot">
         <div class="copilot-head">
-          <span>Card Co-Pilot · Claude</span>
-          <button
-            type="button"
-            class="pill-btn"
-            id="btnQuickBrief"
-            style="height: 26px; font-size: 11px; padding: 0 10px"
-          >
-            Recommend
-          </button>
+          <span>Card Co-Pilot</span>
+          <button type="button" class="pill-btn" id="closePilot">Close</button>
+          <div class="backend" role="group" aria-label="Co-Pilot backend">
+            <button class="scope-tab" data-backend="codex" aria-pressed="true">Codex Fast</button>
+            <button class="scope-tab" data-backend="claude" aria-pressed="false">Claude</button>
+          </div>
+          <button type="button" class="pill-btn" id="btnQuickBrief">Recommend</button>
         </div>
         <div class="copilot-scroll" id="copilotScroll">
           <div class="cp-msg">
             <small>Co-Pilot</small>
-            Hit <strong>Recommend</strong> or ask a question below — Claude reads the live issue body, comments, and PR
-            diff for the active card and gives you a crisp verdict.
+            Hit <strong>Recommend</strong> or ask a question below — the Co-Pilot reads the live issue body, comments,
+            and PR diff for the active card and gives you a crisp verdict.
           </div>
         </div>
         <form class="copilot-composer" id="copilotForm">
-          <textarea id="copilotInput" placeholder="Ask Claude about this issue or PR…"></textarea>
+          <textarea id="copilotInput" placeholder="Ask about this issue or PR…"></textarea>
           <div style="display: flex; justify-content: space-between; align-items: center">
             <span style="font-size: 11px; color: var(--ks-text-faint)">⌘↵ to ask</span>
-            <button type="submit" class="btn btn--primary btn--sm" id="btnAskClaude">Ask Claude</button>
+            <button type="submit" class="btn btn--primary btn--sm" id="btnAsk">Ask</button>
           </div>
         </form>
       </aside>
     </div>
 
+    <dialog class="activity" aria-labelledby="activityTitle">
+      <header>
+        <h2 id="activityTitle">Session activity</h2>
+        <form method="dialog"><button class="pill-btn">Close</button></form>
+      </header>
+      <ol id="actionLog"></ol>
+      <div class="phone-row" hidden>
+        <label>Phone (Tailscale)<input id="phoneUrl" readonly /></label
+        ><button class="pill-btn" id="copyPhone">Copy</button>
+      </div>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
       (() => {
         const $ = (s) => document.querySelector(s);
 
-        let data = { cards: [], factory: null, statusError: null, ghErrors: [] };
+        let data = { cards: [], factory: null, statusError: null, ghErrors: [], actionLog: [] };
+        let backend = "codex";
         let scope = "factory";
         let activeIndex = 0;
         const details = new Map();
@@ -1570,7 +1826,7 @@
                 <span class="queue-num">${st.done ? "✓" : i + 1}</span>
                 <span class="queue-meta">
                   <span class="queue-title">${esc(c.title)}</span>
-                  <span class="queue-sub">${esc(shortRepo)} #${c.number}</span>
+                  <span class="queue-sub">${esc(shortRepo)}#${c.number}</span>
                 </span>
                 <span class="queue-badge" data-tone="${tone}">${st.done ? "Done" : esc(c.itemType === "pr" ? "PR" : c.kind === "needs-decision" ? "Decide" : "Human")}</span>
               </button>
@@ -1579,6 +1835,9 @@
             })
             .join("");
 
+          if (matchMedia("(max-width:860px)").matches) {
+            ul.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
           ul.querySelectorAll("[data-idx]").forEach((btn) => {
             btn.addEventListener("click", () => {
               activeIndex = Number(btn.dataset.idx);
@@ -1606,7 +1865,7 @@
         function renderCopilot(card) {
           const scroll = $("#copilotScroll");
           if (!card) {
-            scroll.innerHTML = `<div class="cp-msg"><small>Co-Pilot</small>Select a card to inspect it with Claude.</div>`;
+            scroll.innerHTML = `<div class="cp-msg"><small>Co-Pilot</small>Select a card to inspect it.</div>`;
             return;
           }
           const logs = copilotLogs.get(card.id) || [];
@@ -1614,7 +1873,7 @@
             scroll.innerHTML = `
             <div class="cp-msg">
               <small>Co-Pilot · ${esc(card.repo.split("/").pop())}#${card.number}</small>
-              Click <strong>Recommend</strong> above or ask a question below. Claude will read the live issue/PR body, comments, and diff and give you a verdict.
+              Click <strong>Recommend</strong> above or ask a question below. The Co-Pilot reads the live issue/PR body, comments, and diff and gives you a verdict.
             </div>
           `;
             return;
@@ -1623,7 +1882,7 @@
             .map(
               (m) => `
           <div class="cp-msg ${m.role === "user" ? "cp-msg--user" : ""}">
-            <small>${m.role === "user" ? "You" : "Claude"}</small>
+            <small>${m.role === "user" ? "You" : m.backend === "codex" ? "Codex Fast" : "Claude"}</small>
             ${m.loading ? '<span class="spinner"></span> Reading live context…' : mdToHtml(m.text)}
           </div>
         `,
@@ -1643,7 +1902,7 @@
             mount.innerHTML = `
             <article class="lc-card">
               <h2 class="lc-title">Nothing waiting on you here.</h2>
-              <p style="margin:0;color:var(--ks-text-muted);font-size:14px;">Switch to <strong>All</strong> in the left rail to see wider GitHub <code>ready-for-human</code> / <code>needs-decision</code> issues, or hit <strong>↻ Refresh</strong>.</p>
+              <p style="margin:0;color:var(--ks-text-muted);font-size:14px;">Switch to <strong>All</strong> to see wider GitHub <code>ready-for-human</code> / <code>needs-decision</code> issues, or hit <strong>↻ Refresh</strong>.</p>
             </article>
           `;
             renderCopilot(null);
@@ -1858,6 +2117,7 @@
             if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
             st.done = true;
             st.confirmMerge = false;
+            updateActivity(out.actionLog);
             st.summary = out.summary;
             toast(out.summary);
             renderAll();
@@ -1898,7 +2158,7 @@
           if (!card || !question.trim()) return;
           const logs = copilotLogs.get(card.id) || [];
           logs.push({ role: "user", text: question.trim() });
-          const pending = { role: "assistant", text: "", loading: true };
+          const pending = { backend, role: "assistant", text: "", loading: true };
           logs.push(pending);
           copilotLogs.set(card.id, logs);
           renderCopilot(card);
@@ -1907,7 +2167,7 @@
             const res = await fetch("/api/ask", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ card, question: question.trim() }),
+              body: JSON.stringify({ backend, card, question: question.trim() }),
             });
             const out = await res.json();
             pending.loading = false;
@@ -1916,7 +2176,7 @@
             pending.loading = false;
             pending.text = `**Error:** ${err.message}`;
           }
-          renderCopilot(card);
+          renderCopilot(visibleCards()[activeIndex]);
         }
 
         async function loadLoop(refresh = false) {
@@ -1926,6 +2186,7 @@
             const payload = await res.json();
             if (!res.ok) throw new Error(payload.error || `HTTP ${res.status}`);
             data = payload;
+            updateActivity(payload.actionLog);
             renderAll();
             if (refresh) toast(`Refreshed (${data.cards.length} total items)`);
           } catch (err) {
@@ -1944,10 +2205,133 @@
           $("#lightingIcon").textContent = next === "day" ? "☀" : "◐";
           $("#lightingLabel").textContent = next === "day" ? "Day" : "Sunset";
         });
-        $("#btnToggleCopilot").addEventListener("click", () => {
-          const closed = document.body.classList.toggle("copilot-closed");
-          $("#btnToggleCopilot").setAttribute("aria-pressed", String(!closed));
-        });
+        const sheet = matchMedia("(max-width:1080px)");
+        function setPilot(open) {
+          document.body.classList.toggle("copilot-closed", !open);
+          $("#btnToggleCopilot").setAttribute("aria-expanded", String(open));
+          for (const el of document.querySelectorAll(".bar,.rail,.stage")) el.inert = sheet.matches && open;
+          if (sheet.matches && open) $("#closePilot").focus();
+        }
+        function closePilot() {
+          setPilot(false);
+          $("#btnToggleCopilot").focus();
+        }
+        setPilot(!sheet.matches);
+        sheet.addEventListener("change", () => setPilot(!sheet.matches));
+        $("#btnToggleCopilot").onclick = () => setPilot(document.body.classList.contains("copilot-closed"));
+        $("#closePilot").onclick = closePilot;
+        $(".copilot-scrim").onclick = closePilot;
+        let dragStart;
+        const pilotHead = $(".copilot-head");
+        pilotHead.onpointerdown = (e) => {
+          if (!sheet.matches || e.target.closest("button")) return;
+          dragStart = e.clientY;
+          pilotHead.setPointerCapture(e.pointerId);
+        };
+        pilotHead.onpointercancel = () => (dragStart = null);
+        pilotHead.onpointerup = (e) => {
+          if (dragStart != null && e.clientY - dragStart > 55) closePilot();
+          dragStart = null;
+        };
+        document.querySelectorAll("[data-backend]").forEach(
+          (button) =>
+            (button.onclick = () => {
+              backend = button.dataset.backend;
+              for (const opt of document.querySelectorAll("[data-backend]"))
+                opt.setAttribute("aria-pressed", String(opt === button));
+            }),
+        );
+
+        const activity = $(".activity");
+        let activityVersion = 0;
+        function updateActivity(entries) {
+          activityVersion++;
+          data.actionLog = entries;
+          $("#btnActivity").textContent = `Activity (${entries.length})`;
+          $("#actionLog").innerHTML =
+            entries
+              .map(
+                (entry) =>
+                  `<li><time datetime="${esc(entry.ts)}">${esc(new Date(entry.ts).toLocaleString())}</time><a href="${esc(entry.url)}" target="_blank" rel="noopener">${esc(entry.repo)}#${esc(entry.number)}</a><div>${esc(entry.summary)}</div></li>`,
+              )
+              .join("") || "<li>No GitHub actions this session.</li>";
+          $(".phone-row").hidden = !data.tailscaleUrl;
+          $("#phoneUrl").value = data.tailscaleUrl || "";
+        }
+        let syncingActivity = false;
+        async function syncActivity() {
+          if (document.hidden || syncingActivity) return;
+          const version = activityVersion;
+          syncingActivity = true;
+          try {
+            const res = await fetch("/api/loop?activity=1", { cache: "no-store" });
+            if (!res.ok) return;
+            const snapshot = await res.json();
+            if (
+              version === activityVersion &&
+              (snapshot.actionLog.length !== data.actionLog.length ||
+                data.tailscaleUrl !== snapshot.tailscaleUrl ||
+                snapshot.actionLog[0]?.ts !== data.actionLog[0]?.ts)
+            ) {
+              data.tailscaleUrl = snapshot.tailscaleUrl;
+              updateActivity(snapshot.actionLog);
+            }
+          } catch {
+            // Keep the last known log until the server is reachable again.
+          } finally {
+            syncingActivity = false;
+          }
+        }
+        setInterval(syncActivity, 5000);
+        document.addEventListener("visibilitychange", syncActivity);
+        $("#btnActivity").onclick = () => {
+          activity.showModal();
+          syncActivity();
+        };
+        $("#copyPhone").onclick = async () => {
+          const input = $("#phoneUrl");
+          try {
+            if (navigator.clipboard) await navigator.clipboard.writeText(input.value);
+            else {
+              input.focus();
+              input.select();
+              input.setSelectionRange(0, input.value.length);
+              if (!document.execCommand("copy")) throw new Error();
+            }
+            $("#copyPhone").textContent = "Copied";
+          } catch {
+            input.focus();
+            input.select();
+            $("#copyPhone").textContent = "Select & copy";
+          }
+        };
+        activity.addEventListener("close", () => ($("#copyPhone").textContent = "Copy"));
+
+        const deck = $(".deck-wrap");
+        let startTouch;
+        deck.addEventListener(
+          "touchstart",
+          (event) => {
+            startTouch =
+              event.touches.length === 1 && !event.target.closest(".diff-pre,.detail-box,textarea,input,button,a")
+                ? event.touches[0]
+                : null;
+          },
+          { passive: true },
+        );
+        deck.addEventListener("touchcancel", () => (startTouch = null));
+        deck.addEventListener(
+          "touchend",
+          (event) => {
+            if (!startTouch) return;
+            const end = event.changedTouches[0];
+            const dx = end.clientX - startTouch.clientX;
+            const dy = end.clientY - startTouch.clientY;
+            startTouch = null;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) $(dx < 0 ? "#btnNext" : "#btnPrev").click();
+          },
+          { passive: true },
+        );
         $("#btnPrev").addEventListener("click", () => {
           if (activeIndex > 0) {
             activeIndex--;
@@ -1961,11 +2345,11 @@
           }
         });
 
-        document.querySelectorAll(".scope-tab").forEach((tab) => {
+        document.querySelectorAll("[data-scope]").forEach((tab) => {
           tab.addEventListener("click", () => {
             scope = tab.dataset.scope;
             activeIndex = 0;
-            document.querySelectorAll(".scope-tab").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+            document.querySelectorAll("[data-scope]").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
             renderAll();
           });
         });
@@ -1993,6 +2377,12 @@
         });
 
         document.addEventListener("keydown", (e) => {
+          if (activity.open) return;
+          if (sheet.matches && !document.body.classList.contains("copilot-closed")) {
+            if (e.key === "Escape") closePilot();
+            return;
+          }
+          if (e.target.closest(".copilot") || (e.key === "Enter" && e.target.closest("button,a"))) return;
           const tag = e.target?.tagName;
           if (tag === "INPUT" || tag === "TEXTAREA") {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && e.target.id === "noteInput") {
