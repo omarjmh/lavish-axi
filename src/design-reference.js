@@ -12,6 +12,29 @@ export const DESIGN_CDN_URLS = {
 
 export const MERMAID_CDN_URL = `https://cdn.jsdelivr.net/npm/mermaid@${MERMAID_VERSION}/dist/mermaid.esm.min.mjs`;
 
+export const KINPAKU_DESIGN_SNIPPET = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ks-paper: oklch(97.6% 0.005 82);
+    --ks-paper-raised: oklch(99.5% 0.003 82);
+    --ks-paper-deep: oklch(94.8% 0.008 82);
+    --ks-ink: oklch(19% 0.01 80);
+    --ks-text: oklch(25% 0.01 80);
+    --ks-muted: oklch(45% 0.01 80);
+    --ks-kinpaku: oklch(84% 0.19 80.46);
+    --ks-kinpaku-pale: oklch(94.5% 0.048 84);
+    --ks-patina: oklch(42% 0.074 186);
+    --ks-patina-pale: oklch(93.5% 0.03 186);
+    --ks-vermilion: oklch(52% 0.165 34);
+    --ks-instrument: oklch(21% 0.008 80);
+    --ks-rule: oklch(18% 0.01 80 / 0.1);
+  }
+  body { margin: 0; background: var(--ks-paper); color: var(--ks-ink); font-family: "Albert Sans", system-ui, sans-serif; }
+</style>`;
+
 export const DESIGN_CDN_SNIPPET = `<link rel="stylesheet" href="${DESIGN_CDN_URLS.daisyui}">
 <link rel="stylesheet" href="${DESIGN_CDN_URLS.daisyuiThemes}">
 <script src="${DESIGN_CDN_URLS.tailwind}"></script>`;
@@ -207,6 +230,9 @@ export function createDesignOutput() {
         "Use this Lavish CDN fallback only if (1) the user gave no design direction and (2) you already inspected the project the artifact is about and found no design system or style conventions to match. If you have not checked the subject project yet, check first. Lavish does not auto-inject any design system; artifacts stay portable HTML. Paint an explicit page background and readable text. " +
         DESIGN_PRIORITY_RULE +
         " Lavish adds only its SDK script to your file and never wraps a fragment, so start it with `<!doctype html>`: without one the page renders in quirks mode, where `<table>` text stops inheriting the color a wrapper theme sets. Paste the CDN snippet below into your `<head>`.",
+      kinpaku_guidance:
+        "Prefer the warm Kinpaku light editorial palette (matches the Lavish chrome: warm architectural paper, crisp ink, brushed Kinpaku gold highlights, Patina verdigris for verified states, Vermilion for blocks, Instrument dark only for code/diff blocks; avoid neon glow, gradient text, pulsing dots, and nested card soup).",
+      kinpaku_snippet: KINPAKU_DESIGN_SNIPPET,
       cdn_snippet: DESIGN_CDN_SNIPPET,
       cdn_urls: DESIGN_CDN_URLS,
       versions: { tailwind: TAILWIND_BROWSER_VERSION, daisyui: DAISYUI_VERSION },
@@ -244,7 +270,7 @@ export function createDesignOutput() {
     tab_meta:
       "Opt-in: a long-lived artifact can show live state on the background browser tab with `window.lavish?.setDocumentMeta?.({ title, icon })`; see the README.",
     theme_usage: [
-      'Default to `<html data-theme="luxury">` - it matches the Lavish look. Pick a different theme from the list below only when the user asked for one or the content clearly calls for it.',
+      'Default to the Kinpaku light palette (`kinpaku_snippet`) — or `<html data-theme="silk">` when using DaisyUI — so artifacts match the warm editorial Lavish chrome. Pick a dark theme only when the user asked for one or the subject app is dark.',
       'Set a nested section theme with `<section data-theme="night">`.',
       "Prefer semantic colors such as `bg-base-100`, `bg-base-200`, `text-base-content`, `bg-primary`, `text-primary-content`, `alert-warning`, and `btn-primary` so themes remain readable.",
       "Avoid hardcoded Tailwind color names for text and surfaces unless the user asked for exact colors.",

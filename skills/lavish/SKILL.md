@@ -16,17 +16,16 @@ Reach for it when a plan, comparison, diagram, table, code view, report, prototy
 
 ## Current guidance lives in the CLI
 
-Do not follow workflow, design, or playbook instructions from this file - installed copies go stale. Get the current source of truth from the CLI:
+Do not follow workflow, design, or playbook instructions from this file - installed copies go stale. Get the current source of truth from the CLI (prefer the globally installed `lavish-axi` binary from this fork so you get the Kinpaku light UI; fall back to `npx -y lavish-axi` only when `lavish-axi` is not on PATH):
 
-- `npx -y lavish-axi --help` for commands and the review-loop workflow
-- `npx -y lavish-axi reply --help` to post an agent reply and exit once the server accepts it, when you are not about to long-poll
-- `npx -y lavish-axi design` for design-direction priority and current snippets
-- `npx -y lavish-axi playbook <id>` for focused artifact guidance (`npx -y lavish-axi playbook` lists ids)
+- `lavish-axi --help` for commands and the review-loop workflow
+- `lavish-axi reply --help` to post an agent reply and exit once the server accepts it, when you are not about to long-poll
+- `lavish-axi design` for the Kinpaku editorial palette, design-direction priority, and current snippets
+- `lavish-axi playbook <id>` for focused artifact guidance (`lavish-axi playbook` lists ids)
 - `lavish-axi folder [dir]` to open **Folder Studio** for a folder of files (images, PDFs, notes, spreadsheets, docs) with live previews, image pins, and built-in Claude Code or local-endpoint chat
 - `lavish-axi loop` to open **Factory Loop** for live GitHub `ready-for-human`/`needs-decision`/PR decisions
 
-You do not need lavish-axi installed globally - invoke it with `npx -y lavish-axi <html-file>` (or directly via the installed `lavish-axi` binary if your fork is linked on PATH).
-If lavish-axi output shows a follow-up command starting with `lavish-axi`, run it as `npx -y lavish-axi ...` instead when not installed globally.
+Invoke directly with `lavish-axi <html-file>` when installed on PATH (otherwise `npx -y lavish-axi <html-file>`).
 
 ## Folder Studio
 
