@@ -49,6 +49,7 @@ await copyFile("src/chrome-client.js", "dist/chrome-client.js");
 await copyFile("src/chrome.css", "dist/chrome.css");
 await copyFile("src/folder-studio.html", "dist/folder-studio.html");
 await copyFile("src/factory-loop.html", "dist/factory-loop.html");
+await cp("src/pwa", "dist/pwa", { recursive: true });
 await mkdir("dist/design", { recursive: true });
 await copyFile("node_modules/daisyui/daisyui.css", "dist/design/daisyui.css");
 await copyFile("node_modules/daisyui/themes.css", "dist/design/daisyui-themes.css");

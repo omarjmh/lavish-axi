@@ -590,6 +590,41 @@ export async function startFactoryLoop({
     }
   });
 
+  const pwaIcons = {
+    "/apple-touch-icon.png": new URL("./pwa/runsheet-180.png", import.meta.url),
+    "/icon-192.png": new URL("./pwa/runsheet-192.png", import.meta.url),
+    "/icon-512.png": new URL("./pwa/runsheet-512.png", import.meta.url),
+  };
+
+  for (const [route, fileUrl] of Object.entries(pwaIcons)) {
+    app.get(route, async (_req, res, next) => {
+      try {
+        const buf = await readFile(fileUrl);
+        res.setHeader("Cache-Control", "public, max-age=3600");
+        res.type("image/png").send(buf);
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
+
+  app.get("/manifest.webmanifest", (_req, res) => {
+    res.type("application/manifest+json").json({
+      name: "Runsheet",
+      short_name: "Runsheet",
+      description: "They sprint. You flow. Live GitHub and Factory decision deck.",
+      start_url: "/",
+      scope: "/",
+      display: "standalone",
+      background_color: "#f7f5f0",
+      theme_color: "#faf8f3",
+      icons: [
+        { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      ],
+    });
+  });
+
   app.get("/api/loop", async (req, res) => {
     try {
       if (req.query.activity === "1") return res.json({ actionLog, tailscaleUrl });
