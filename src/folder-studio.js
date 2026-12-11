@@ -737,19 +737,40 @@ export async function startFolderStudio({
     }
   });
 
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, host, () => resolve());
-  });
+  let boundPort = port;
+  for (let attempt = 0; attempt < 20; attempt++) {
+    try {
+      await new Promise((resolve, reject) => {
+        const onError = (err) => {
+          server.off("listening", onListening);
+          reject(err);
+        };
+        const onListening = () => {
+          server.off("error", onError);
+          resolve();
+        };
+        server.once("error", onError);
+        server.once("listening", onListening);
+        server.listen(boundPort, host);
+      });
+      break;
+    } catch (err) {
+      if (/** @type {NodeJS.ErrnoException} */ (err).code === "EADDRINUSE" && attempt < 19) {
+        boundPort += 1;
+        continue;
+      }
+      throw err;
+    }
+  }
 
-  const url = `http://${host}:${port}/`;
+  const url = `http://${host}:${boundPort}/`;
   if (openBrowser) {
     open(url).catch(() => {});
   }
 
   return {
     url,
-    port,
+    port: boundPort,
     server,
     close: async () => {
       if (watcher) await watcher.close();
