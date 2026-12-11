@@ -1,0 +1,2039 @@
+<!doctype html>
+<html lang="en" data-lighting="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Factory Loop — Live Decisions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&family=Alumni+Sans:wght@200;300;400;500&family=EB+Garamond:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ks-kinpaku: oklch(84% 0.19 80.46);
+        --ks-kinpaku-vivid: oklch(87% 0.2 85);
+        --ks-kinpaku-pale: oklch(94.5% 0.048 84);
+        --ks-kinpaku-rich: oklch(73% 0.14 82);
+        --ks-kinpaku-deep: oklch(54% 0.095 78);
+        --ks-on-gold: oklch(16% 0.018 85);
+
+        --ks-patina: oklch(68% 0.115 186);
+        --ks-patina-pale: oklch(93.5% 0.03 186);
+        --ks-patina-deep: oklch(42% 0.074 186);
+        --ks-patina-ink: oklch(31% 0.055 186);
+
+        --ks-vermilion: oklch(52% 0.165 34);
+        --ks-vermilion-pale: oklch(94.5% 0.035 34);
+
+        --ks-paper: oklch(97.6% 0.005 82);
+        --ks-paper-raised: oklch(99.5% 0.003 82);
+        --ks-paper-deep: oklch(94.8% 0.008 82);
+        --ks-paper-tint: oklch(96.2% 0.018 83);
+
+        --ks-instrument: oklch(21% 0.008 80);
+        --ks-instrument-deep: oklch(15.5% 0.007 80);
+        --ks-instrument-text: oklch(92% 0.006 82);
+        --ks-instrument-muted: oklch(66% 0.008 82);
+
+        --ks-ink: oklch(19% 0.01 80);
+        --ks-text: oklch(24% 0.01 80);
+        --ks-text-muted: oklch(45% 0.01 80);
+        --ks-text-faint: oklch(55% 0.01 80);
+
+        --rule: oklch(18% 0.01 80 / 0.085);
+        --rule-strong: oklch(18% 0.01 80 / 0.17);
+
+        --lift-1: 0 1px 1px oklch(15% 0.01 80 / 0.04), 0 3px 9px -2px oklch(15% 0.01 80 / 0.06);
+        --lift-2:
+          0 0 0 0.5px oklch(15% 0.01 80 / 0.09), 0 14px 28px -8px oklch(15% 0.01 80 / 0.1),
+          0 34px 68px -18px oklch(15% 0.01 80 / 0.15);
+        --cap-lift:
+          inset 0 1px 0 oklch(100% 0 0 / 0.92), 0 1px 0 oklch(15% 0.01 80 / 0.12), 0 2px 3px oklch(15% 0.01 80 / 0.06);
+        --cap-press: inset 0 1px 2px oklch(15% 0.01 80 / 0.15);
+
+        --font-sans: "Albert Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+        --font-display: "Alumni Sans", "Albert Sans", sans-serif;
+        --font-serif: "EB Garamond", "Iowan Old Style", Georgia, serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+        --sky-top: #dce8ee;
+        --sky-mid: #ebe6d8;
+        --sky-low: #f6efe0;
+        --hill-far: #b8c6c2;
+        --hill-mid: #92aa9c;
+        --hill-near: #6d8974;
+        --hill-front: #4f6b56;
+        --sea-tint: #c5d7dd;
+        --sun-glow: rgba(255, 241, 200, 0.82);
+        --stage-veil: rgba(250, 248, 243, 0.18);
+      }
+
+      html[data-lighting="sunset"] {
+        --ks-paper: oklch(96.4% 0.011 68);
+        --ks-paper-raised: oklch(98.9% 0.008 70);
+        --ks-paper-deep: oklch(93.1% 0.015 66);
+        --sky-top: #c7b6c4;
+        --sky-mid: #e6c1a3;
+        --sky-low: #f5d8aa;
+        --hill-far: #aa9599;
+        --hill-mid: #8c7a7c;
+        --hill-near: #6e635f;
+        --hill-front: #4e4947;
+        --sea-tint: #d9b59d;
+        --sun-glow: rgba(255, 204, 140, 0.86);
+        --stage-veil: rgba(247, 232, 214, 0.16);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--ks-paper);
+        color: var(--ks-ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      /* ── Top Banner ─────────────────────────────────────────────────────── */
+      .bar {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 18px;
+        background: oklch(99.2% 0.003 82 / 0.96);
+        border-bottom: 1px solid var(--rule);
+        box-shadow:
+          0 1px 0 oklch(100% 0 0 / 0.7),
+          0 4px 14px -8px oklch(15% 0.01 80 / 0.08);
+        position: relative;
+        z-index: 20;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        flex: none;
+      }
+
+      .brand-seal {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--ks-ink);
+        display: grid;
+        place-items: center;
+        box-shadow: var(--cap-lift);
+      }
+
+      .brand-seal::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 2px;
+        background: var(--ks-kinpaku);
+        display: block;
+      }
+
+      .brand-mark {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 22px;
+        line-height: 1;
+        color: var(--ks-ink);
+      }
+
+      .brand-sub {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ks-text-faint);
+        position: relative;
+        top: 1px;
+      }
+
+      .line-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 28px;
+        padding: 0 11px;
+        margin-left: 6px;
+        border-radius: 999px;
+        background: var(--ks-paper);
+        border: 1px solid var(--rule);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ks-text-muted);
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--ks-patina-deep);
+        flex: none;
+      }
+
+      .dot--warn {
+        background: var(--ks-kinpaku-deep);
+      }
+      .dot--off {
+        background: var(--ks-vermilion);
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      .pill-btn {
+        appearance: none;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--rule-strong);
+        background: var(--ks-paper-raised);
+        color: var(--ks-text-muted);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        box-shadow: var(--cap-lift);
+        white-space: nowrap;
+        transition: all 130ms var(--ease);
+      }
+
+      .pill-btn:hover {
+        color: var(--ks-ink);
+        border-color: oklch(18% 0.01 80 / 0.3);
+      }
+      .pill-btn:active {
+        transform: translateY(1px);
+        box-shadow: var(--cap-press);
+      }
+      .pill-btn[aria-pressed="true"] {
+        background: var(--ks-ink);
+        border-color: var(--ks-ink);
+        color: var(--ks-kinpaku);
+        box-shadow: none;
+      }
+
+      /* ── 3-Column Shell (Rail | Stage | Collapsible Co-Pilot) ───────────── */
+      .shell {
+        height: calc(100vh - 52px);
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr) 360px;
+        min-height: 0;
+      }
+
+      body.copilot-closed .shell {
+        grid-template-columns: 340px minmax(0, 1fr);
+      }
+
+      body.copilot-closed .copilot {
+        display: none;
+      }
+
+      /* ── Left Rail ──────────────────────────────────────────────────────── */
+      .rail {
+        background: var(--ks-paper);
+        border-right: 1px solid var(--rule);
+        padding: 20px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+      }
+
+      .rail-hero h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: 46px;
+        line-height: 0.94;
+      }
+
+      .rail-hero h1 em {
+        font-style: normal;
+        color: var(--ks-text-muted);
+      }
+
+      .telemetry-card {
+        padding: 13px 14px;
+        border-radius: 13px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--rule);
+        box-shadow: var(--lift-1);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .telemetry-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .telemetry-count strong {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .telemetry-count span {
+        font-size: 12px;
+        color: var(--ks-text-muted);
+        margin-left: 4px;
+      }
+
+      .telemetry-sub {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ks-text-faint);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+      }
+
+      .meter-track {
+        height: 5px;
+        border-radius: 999px;
+        background: var(--ks-paper-deep);
+        overflow: hidden;
+      }
+
+      .meter-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: var(--ks-kinpaku-rich);
+        transition:
+          width 320ms var(--ease),
+          background 320ms var(--ease);
+      }
+
+      .meter-fill[data-complete="true"] {
+        background: var(--ks-patina-deep);
+      }
+
+      /* Active workers micro-list */
+      .workers-strip {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding-top: 6px;
+        border-top: 1px solid var(--rule);
+      }
+
+      .worker-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ks-text-muted);
+      }
+
+      .worker-row span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Filter tabs */
+      .scope-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--ks-paper-deep);
+        border: 1px solid var(--rule);
+      }
+
+      .scope-tab {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--ks-text-muted);
+        font-family: var(--font-sans);
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 6px 4px;
+        border-radius: 7px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 130ms var(--ease);
+      }
+
+      .scope-tab[aria-pressed="true"] {
+        background: var(--ks-paper-raised);
+        color: var(--ks-ink);
+        box-shadow: var(--lift-1);
+      }
+
+      .queue-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+      }
+
+      .queue-item {
+        width: 100%;
+        text-align: left;
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: 10px;
+        padding: 9px 10px;
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 9px;
+        cursor: pointer;
+        font-family: var(--font-sans);
+        transition:
+          background 120ms var(--ease),
+          border-color 120ms var(--ease);
+      }
+
+      .queue-item:hover {
+        background: var(--ks-paper-deep);
+      }
+
+      .queue-item[aria-current="true"] {
+        background: var(--ks-paper-raised);
+        border-color: var(--rule-strong);
+        box-shadow: var(--lift-1);
+      }
+
+      .queue-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 1px solid var(--rule-strong);
+        background: var(--ks-paper-raised);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        display: grid;
+        place-items: center;
+        color: var(--ks-text-muted);
+      }
+
+      .queue-item[aria-current="true"] .queue-num {
+        background: var(--ks-ink);
+        border-color: var(--ks-ink);
+        color: var(--ks-kinpaku);
+      }
+
+      .queue-item[data-done="true"] .queue-num {
+        background: var(--ks-patina-pale);
+        border-color: var(--ks-patina);
+        color: var(--ks-patina-ink);
+      }
+
+      .queue-meta {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .queue-title {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ks-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .queue-item[data-done="true"] .queue-title {
+        color: var(--ks-text-muted);
+      }
+
+      .queue-sub {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--ks-text-faint);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .queue-badge {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: var(--ks-paper-deep);
+        color: var(--ks-text-muted);
+        white-space: nowrap;
+      }
+
+      .queue-badge[data-tone="stall"] {
+        background: var(--ks-vermilion-pale);
+        color: var(--ks-vermilion);
+      }
+      .queue-badge[data-tone="gold"] {
+        background: var(--ks-kinpaku-pale);
+        color: var(--ks-on-gold);
+      }
+      .queue-badge[data-tone="done"] {
+        background: var(--ks-patina-pale);
+        color: var(--ks-patina-ink);
+      }
+
+      .kbd-foot {
+        padding-top: 10px;
+        border-top: 1px solid var(--rule);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        font-size: 11px;
+        color: var(--ks-text-faint);
+      }
+
+      kbd {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--rule-strong);
+        color: var(--ks-ink);
+        box-shadow: var(--cap-lift);
+      }
+
+      /* ── Center Atmospheric Stage ───────────────────────────────────────── */
+      .stage {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 22px clamp(16px, 3vw, 40px) 44px;
+        isolation: isolate;
+      }
+
+      .scenery {
+        position: fixed;
+        top: 52px;
+        left: 340px;
+        right: 360px;
+        bottom: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      body.copilot-closed .scenery {
+        right: 0;
+      }
+
+      .scenery svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+      }
+
+      .scenery-veil {
+        position: absolute;
+        inset: 0;
+        background: var(--stage-veil);
+      }
+
+      .stage-top {
+        width: 100%;
+        max-width: 680px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .stage-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: oklch(99.5% 0.003 82 / 0.82);
+        backdrop-filter: blur(14px);
+        border: 1px solid oklch(100% 0 0 / 0.7);
+        box-shadow: var(--lift-1);
+        font-size: 12px;
+        color: var(--ks-text);
+      }
+
+      .nav-btn {
+        appearance: none;
+        border: 1px solid oklch(100% 0 0 / 0.7);
+        background: oklch(99.5% 0.003 82 / 0.86);
+        color: var(--ks-ink);
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        box-shadow: var(--lift-1);
+      }
+
+      .nav-btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      /* Focused Decision Card */
+      .deck-wrap {
+        width: 100%;
+        max-width: 680px;
+        position: relative;
+        margin: auto 0;
+      }
+
+      .lc-card {
+        background: oklch(99.5% 0.003 82 / 0.95);
+        backdrop-filter: blur(22px) saturate(1.3);
+        border: 1px solid oklch(100% 0 0 / 0.88);
+        border-radius: 22px;
+        box-shadow: var(--lift-2);
+        padding: 24px 26px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        animation: cardIn 240ms var(--ease) both;
+      }
+
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .lc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .lc-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--ks-text-muted);
+        flex-wrap: wrap;
+      }
+
+      .agent-badge {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--ks-ink);
+        color: var(--ks-kinpaku);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        display: grid;
+        place-items: center;
+      }
+
+      .lc-repo {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--ks-paper-deep);
+        color: var(--ks-ink);
+        text-decoration: none;
+      }
+
+      .lc-repo:hover {
+        text-decoration: underline;
+      }
+
+      .lc-origin {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--ks-kinpaku-pale);
+        color: var(--ks-on-gold);
+        border: 1px solid oklch(73% 0.14 82 / 0.4);
+      }
+
+      .lc-origin[data-tone="stall"] {
+        background: var(--ks-vermilion-pale);
+        color: var(--ks-vermilion);
+        border-color: oklch(52% 0.165 34 / 0.25);
+      }
+      .lc-origin[data-tone="patina"] {
+        background: var(--ks-patina-pale);
+        color: var(--ks-patina-ink);
+        border-color: oklch(42% 0.074 186 / 0.28);
+      }
+
+      .lc-title {
+        margin: 0;
+        font-size: clamp(19px, 2vw, 23px);
+        font-weight: 600;
+        line-height: 1.26;
+        letter-spacing: -0.015em;
+      }
+
+      .handback-callout {
+        padding: 11px 14px;
+        border-left: 3px solid var(--ks-vermilion);
+        border-radius: 0 10px 10px 0;
+        background: var(--ks-vermilion-pale);
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--ks-ink);
+      }
+
+      .handback-callout b {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--ks-vermilion);
+        margin-bottom: 3px;
+      }
+
+      /* Live GitHub Body & Comments Accordion */
+      .detail-box {
+        border-radius: 13px;
+        border: 1px solid var(--rule);
+        background: var(--ks-paper);
+        padding: 13px 15px;
+        max-height: 230px;
+        overflow-y: auto;
+        font-size: 13.5px;
+        line-height: 1.56;
+        color: var(--ks-text);
+      }
+
+      .detail-box.is-expanded {
+        max-height: 480px;
+      }
+
+      .detail-box h3,
+      .detail-box h4 {
+        margin: 10px 0 4px;
+        font-size: 14px;
+        color: var(--ks-ink);
+      }
+      .detail-box p {
+        margin: 0 0 8px;
+      }
+      .detail-box p:last-child {
+        margin-bottom: 0;
+      }
+      .detail-box ul,
+      .detail-box ol {
+        margin: 0 0 8px;
+        padding-left: 19px;
+      }
+      .detail-box code {
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+        background: var(--ks-paper-deep);
+        padding: 1px 4px;
+        border-radius: 4px;
+      }
+      .detail-box pre {
+        background: var(--ks-instrument);
+        color: var(--ks-instrument-text);
+        padding: 9px 11px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+      }
+      .detail-box pre code {
+        background: none;
+        padding: 0;
+      }
+
+      .detail-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ks-text-faint);
+      }
+
+      .mini-link {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--ks-patina-deep);
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+        text-decoration: none;
+      }
+
+      .mini-link:hover {
+        text-decoration: underline;
+      }
+
+      /* PR Checks & Diff */
+      .pr-stats {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+      }
+
+      .stat-chip {
+        padding: 3px 8px;
+        border-radius: 7px;
+        background: var(--ks-paper);
+        border: 1px solid var(--rule);
+        color: var(--ks-text);
+      }
+
+      .stat-chip--ok {
+        background: var(--ks-patina-pale);
+        color: var(--ks-patina-ink);
+        border-color: oklch(42% 0.074 186 / 0.25);
+      }
+      .stat-chip--fail {
+        background: var(--ks-vermilion-pale);
+        color: var(--ks-vermilion);
+        border-color: oklch(52% 0.165 34 / 0.25);
+      }
+
+      .diff-pre {
+        margin: 0;
+        border-radius: 12px;
+        background: var(--ks-instrument);
+        color: var(--ks-instrument-text);
+        padding: 11px 13px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        line-height: 1.5;
+        max-height: 220px;
+        overflow: auto;
+        white-space: pre;
+      }
+
+      /* Choice Options */
+      .choice-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .choice-opt {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        align-items: center;
+        gap: 11px;
+        padding: 10px 13px;
+        border-radius: 12px;
+        border: 1px solid var(--rule-strong);
+        background: var(--ks-paper-raised);
+        cursor: pointer;
+        transition: all 130ms var(--ease);
+      }
+
+      .choice-opt:hover {
+        border-color: oklch(18% 0.01 80 / 0.34);
+      }
+      .choice-opt[data-selected="true"] {
+        border-color: var(--ks-ink);
+        background: var(--ks-paper);
+        box-shadow:
+          0 0 0 1px var(--ks-ink),
+          var(--lift-1);
+      }
+
+      .choice-key {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: 1px solid var(--rule-strong);
+        background: var(--ks-paper);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        display: grid;
+        place-items: center;
+        color: var(--ks-text-muted);
+        box-shadow: var(--cap-lift);
+      }
+
+      .choice-opt[data-selected="true"] .choice-key {
+        background: var(--ks-ink);
+        border-color: var(--ks-ink);
+        color: var(--ks-kinpaku);
+        box-shadow: none;
+      }
+
+      .choice-label {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ks-ink);
+      }
+      .choice-desc {
+        font-size: 12px;
+        color: var(--ks-text-muted);
+        margin-top: 1px;
+      }
+
+      /* Footer */
+      .lc-foot {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 6px;
+        border-top: 1px solid var(--rule);
+      }
+
+      .note-input {
+        width: 100%;
+        min-height: 42px;
+        max-height: 120px;
+        resize: vertical;
+        border-radius: 10px;
+        border: 1px solid var(--rule-strong);
+        background: var(--ks-paper);
+        color: var(--ks-ink);
+        padding: 9px 12px;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        outline: none;
+      }
+
+      .note-input:focus {
+        border-color: var(--ks-patina-deep);
+        background: var(--ks-paper-raised);
+      }
+
+      .action-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        appearance: none;
+        height: 36px;
+        padding: 0 15px;
+        border-radius: 10px;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: all 130ms var(--ease);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn--secondary {
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--rule-strong);
+        color: var(--ks-ink);
+        box-shadow: var(--cap-lift);
+      }
+
+      .btn--primary {
+        background: var(--ks-ink);
+        border: 1px solid var(--ks-ink);
+        color: var(--ks-paper-raised);
+        box-shadow: 0 2px 6px oklch(15% 0.01 80 / 0.18);
+      }
+
+      .btn--primary:hover:not(:disabled) {
+        background: oklch(28% 0.01 80);
+      }
+
+      .btn--danger {
+        background: var(--ks-vermilion);
+        border: 1px solid var(--ks-vermilion);
+        color: #fff;
+      }
+
+      .btn--sm {
+        height: 30px;
+        padding: 0 11px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+
+      .receipt-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 13px;
+        border-radius: 11px;
+        background: var(--ks-patina-pale);
+        border: 1px solid oklch(42% 0.074 186 / 0.28);
+        color: var(--ks-patina-ink);
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      /* ── Right Warm Kinpaku Co-Pilot Sidebar ────────────────────────────── */
+      .copilot {
+        border-left: 1px solid var(--rule);
+        background: var(--ks-paper);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .copilot-head {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--rule);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .copilot-head span {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ks-text-faint);
+      }
+
+      .copilot-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .cp-msg {
+        padding: 11px 13px;
+        border-radius: 14px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--rule);
+        box-shadow: var(--lift-1);
+        font-size: 13px;
+        line-height: 1.54;
+      }
+
+      .cp-msg--user {
+        background: var(--ks-paper-tint);
+        border-color: oklch(73% 0.14 82 / 0.3);
+        align-self: flex-end;
+        max-width: 92%;
+      }
+
+      .cp-msg small {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ks-text-faint);
+        margin-bottom: 4px;
+      }
+
+      .copilot-composer {
+        padding: 12px 14px 14px;
+        border-top: 1px solid var(--rule);
+        background: var(--ks-paper-raised);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .copilot-composer textarea {
+        width: 100%;
+        min-height: 66px;
+        resize: vertical;
+        border-radius: 11px;
+        border: 1px solid var(--rule-strong);
+        background: var(--ks-paper);
+        color: var(--ks-ink);
+        padding: 9px 11px;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        outline: none;
+      }
+
+      .copilot-composer textarea:focus {
+        border-color: var(--ks-patina-deep);
+        background: var(--ks-paper-raised);
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        border: 2px solid var(--rule-strong);
+        border-top-color: var(--ks-patina-deep);
+        animation: spin 0.8s linear infinite;
+        display: inline-block;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        left: 22px;
+        z-index: 80;
+        padding: 9px 14px;
+        border-radius: 10px;
+        background: var(--ks-ink);
+        color: var(--ks-paper-raised);
+        font-size: 12.5px;
+        font-weight: 500;
+        box-shadow: var(--lift-2);
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: all 180ms var(--ease);
+      }
+
+      .toast[data-show="true"] {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 1080px) {
+        .shell {
+          grid-template-columns: 300px minmax(0, 1fr);
+        }
+        .copilot {
+          display: none;
+        }
+        .scenery {
+          left: 300px;
+          right: 0;
+        }
+      }
+
+      @media (max-width: 780px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+        .rail {
+          display: none;
+        }
+        .scenery {
+          left: 0;
+          right: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">
+        <span class="brand-seal" aria-hidden="true"></span>
+        <span class="brand-mark">Lavish</span>
+        <span class="brand-sub">Factory Loop</span>
+      </div>
+      <span class="line-pill" id="linePill">
+        <span class="dot" id="lineDot"></span>
+        <span id="lineStatusText">Connecting to rtx5090…</span>
+      </span>
+      <div class="spacer"></div>
+      <button type="button" class="pill-btn" id="btnRefresh">↻ Refresh</button>
+      <button type="button" class="pill-btn" id="btnLighting">
+        <span id="lightingIcon">☀</span><span id="lightingLabel">Day</span>
+      </button>
+      <button type="button" class="pill-btn" id="btnToggleCopilot" aria-pressed="true">Claude Co-Pilot</button>
+    </header>
+
+    <div class="shell">
+      <!-- Left Rail -->
+      <aside class="rail">
+        <div class="rail-hero">
+          <h1>They sprint.<br /><em>You flow.</em></h1>
+        </div>
+
+        <div class="telemetry-card">
+          <div class="telemetry-top">
+            <div class="telemetry-count">
+              <strong id="doneCount">0</strong>
+              <span>of <span id="visibleTotal">0</span> handled</span>
+            </div>
+            <span
+              style="font-family: var(--font-mono); font-size: 10.5px; color: var(--ks-patina-deep)"
+              id="weeklyStat"
+            ></span>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+          <div class="telemetry-sub" id="telemetrySub">Loading live snapshot…</div>
+          <div class="workers-strip" id="workersStrip" style="display: none"></div>
+        </div>
+
+        <div class="scope-tabs" role="group" aria-label="Queue scope">
+          <button type="button" class="scope-tab" data-scope="factory" aria-pressed="true">Factory</button>
+          <button type="button" class="scope-tab" data-scope="all" aria-pressed="false">All</button>
+          <button type="button" class="scope-tab" data-scope="decisions" aria-pressed="false">Decide</button>
+          <button type="button" class="scope-tab" data-scope="prs" aria-pressed="false">PRs</button>
+        </div>
+
+        <ul class="queue-list" id="queueList" role="list"></ul>
+
+        <div class="kbd-foot">
+          <span><kbd>1</kbd>–<kbd>4</kbd> pick</span>
+          <span><kbd>↵</kbd> act</span>
+          <span><kbd>←</kbd><kbd>→</kbd> card</span>
+        </div>
+      </aside>
+
+      <!-- Center Painted Horizon Stage -->
+      <main class="stage">
+        <div class="scenery" aria-hidden="true">
+          <svg viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--sky-top)" />
+                <stop offset="48%" stop-color="var(--sky-mid)" />
+                <stop offset="100%" stop-color="var(--sky-low)" />
+              </linearGradient>
+              <radialGradient id="sunWash" cx="76%" cy="22%" r="44%">
+                <stop offset="0%" stop-color="var(--sun-glow)" />
+                <stop offset="55%" stop-color="var(--sun-glow)" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="var(--sun-glow)" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="1440" height="960" fill="url(#skyGrad)" />
+            <rect width="1440" height="960" fill="url(#sunWash)" />
+            <rect x="0" y="548" width="1440" height="170" fill="var(--sea-tint)" opacity="0.65" />
+            <path
+              d="M0 572 Q260 478 540 532 T1120 512 Q1300 492 1440 530 L1440 960 L0 960 Z"
+              fill="var(--hill-far)"
+              opacity="0.72"
+            />
+            <path d="M0 638 Q320 554 670 620 T1440 578 L1440 960 L0 960 Z" fill="var(--hill-mid)" opacity="0.82" />
+            <path d="M0 710 Q380 650 780 718 T1440 676 L1440 960 L0 960 Z" fill="var(--hill-near)" opacity="0.9" />
+            <path
+              d="M980 698 Q820 755 760 830 T640 960 L725 960 Q825 848 890 785 T1035 702 Z"
+              fill="#e7dcc4"
+              opacity="0.34"
+            />
+            <path d="M0 835 Q420 792 860 848 T1440 818 L1440 960 L0 960 Z" fill="var(--hill-front)" opacity="0.92" />
+          </svg>
+          <div class="scenery-veil"></div>
+        </div>
+
+        <div class="stage-top">
+          <div class="stage-pill">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="stageStatus">Loading live queue…</span>
+          </div>
+          <div style="display: inline-flex; gap: 6px">
+            <button type="button" class="nav-btn" id="btnPrev" aria-label="Previous card">←</button>
+            <button type="button" class="nav-btn" id="btnNext" aria-label="Next card">→</button>
+          </div>
+        </div>
+
+        <div class="deck-wrap" id="cardMount"></div>
+      </main>
+
+      <!-- Right Warm Co-Pilot Sidebar -->
+      <aside class="copilot">
+        <div class="copilot-head">
+          <span>Card Co-Pilot · Claude</span>
+          <button
+            type="button"
+            class="pill-btn"
+            id="btnQuickBrief"
+            style="height: 26px; font-size: 11px; padding: 0 10px"
+          >
+            Recommend
+          </button>
+        </div>
+        <div class="copilot-scroll" id="copilotScroll">
+          <div class="cp-msg">
+            <small>Co-Pilot</small>
+            Hit <strong>Recommend</strong> or ask a question below — Claude reads the live issue body, comments, and PR
+            diff for the active card and gives you a crisp verdict.
+          </div>
+        </div>
+        <form class="copilot-composer" id="copilotForm">
+          <textarea id="copilotInput" placeholder="Ask Claude about this issue or PR…"></textarea>
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <span style="font-size: 11px; color: var(--ks-text-faint)">⌘↵ to ask</span>
+            <button type="submit" class="btn btn--primary btn--sm" id="btnAskClaude">Ask Claude</button>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        const $ = (s) => document.querySelector(s);
+
+        let data = { cards: [], factory: null, statusError: null, ghErrors: [] };
+        let scope = "factory";
+        let activeIndex = 0;
+        const details = new Map();
+        const cardState = new Map(); // id -> { selected, note, done, summary, confirmMerge, expanded, showDiff, busy }
+        const copilotLogs = new Map(); // id -> [{ role, text }]
+
+        let toastTimer = null;
+        function toast(msg) {
+          const el = $("#toast");
+          el.textContent = msg;
+          el.dataset.show = "true";
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            el.dataset.show = "false";
+          }, 2600);
+        }
+
+        function esc(s) {
+          return String(s ?? "").replace(
+            /[&<>"']/g,
+            (m) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[m],
+          );
+        }
+
+        function mdToHtml(md) {
+          if (!md) return '<p style="color:var(--ks-text-faint);">No description.</p>';
+          const blocks = [];
+          let s = String(md).replace(/```[\w-]*\n([\s\S]*?)```/g, (_m, c) => {
+            const i = blocks.length;
+            blocks.push(`<pre><code>${esc(c.trimEnd())}</code></pre>`);
+            return `@@BLK_${i}@@`;
+          });
+          const lines = s.split("\n");
+          const out = [];
+          let ul = false;
+          const closeUl = () => {
+            if (ul) {
+              out.push("</ul>");
+              ul = false;
+            }
+          };
+          const inl = (t) =>
+            esc(t)
+              .replace(/`([^`]+)`/g, "<code>$1</code>")
+              .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+              .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+          for (const raw of lines) {
+            const l = raw.trim();
+            if (!l) {
+              closeUl();
+              continue;
+            }
+            if (/^@@BLK_(\d+)@@$/.test(l)) {
+              closeUl();
+              out.push(blocks[Number(l.match(/\d+/)[0])]);
+              continue;
+            }
+            if (/^###\s+/.test(l)) {
+              closeUl();
+              out.push(`<h4>${inl(l.replace(/^###\s+/, ""))}</h4>`);
+              continue;
+            }
+            if (/^##?\s+/.test(l)) {
+              closeUl();
+              out.push(`<h3>${inl(l.replace(/^##?\s+/, ""))}</h3>`);
+              continue;
+            }
+            if (/^[-*]\s+/.test(l)) {
+              if (!ul) {
+                out.push("<ul>");
+                ul = true;
+              }
+              out.push(`<li>${inl(l.replace(/^[-*]\s+/, ""))}</li>`);
+              continue;
+            }
+            closeUl();
+            out.push(`<p>${inl(l)}</p>`);
+          }
+          closeUl();
+          return out.join("");
+        }
+
+        function optionsFor(card) {
+          if (card.itemType === "pr") {
+            return [
+              {
+                value: "merge-pr",
+                label: "Squash-merge PR",
+                desc: "Merge to base branch and delete head branch (requires second confirm click)",
+              },
+              {
+                value: "request-changes",
+                label: "Post feedback comment",
+                desc: "Send your note to the PR without merging",
+              },
+              { value: "close-pr", label: "Close PR without merging", desc: "Close the PR with your note" },
+              { value: "skip", label: "Defer for now", desc: "Move to next card without touching GitHub" },
+            ];
+          }
+          if (card.kind === "needs-decision") {
+            return [
+              {
+                value: "send-to-agent",
+                label: "Decide & hand to Factory",
+                desc: "Post your decision note, switch label to ready-for-agent",
+              },
+              { value: "close-issue", label: "Post decision & close", desc: "Record your call and close the issue" },
+              {
+                value: "comment-only",
+                label: "Comment only (keep open)",
+                desc: "Post your note and keep needs-decision",
+              },
+              { value: "skip", label: "Defer for now", desc: "Skip to next card without changing GitHub" },
+            ];
+          }
+          return [
+            {
+              value: "send-to-agent",
+              label: "Send back to Factory (ready-for-agent)",
+              desc: "Post your steer note and move back onto the agent queue",
+            },
+            {
+              value: "mark-needs-decision",
+              label: "Park as needs-decision",
+              desc: "Keep for later call and optionally add a note",
+            },
+            {
+              value: "comment-only",
+              label: "Comment only (keep ready-for-human)",
+              desc: "Post a note without changing labels",
+            },
+            { value: "close-issue", label: "Close issue", desc: "Close the issue with your note" },
+          ];
+        }
+
+        function getState(card) {
+          if (!cardState.has(card.id)) {
+            const opts = optionsFor(card);
+            cardState.set(card.id, {
+              selected: card.itemType === "pr" ? "request-changes" : opts[0].value,
+              note: "",
+              done: false,
+              summary: "",
+              confirmMerge: false,
+              expanded: false,
+              showDiff: false,
+              busy: false,
+            });
+          }
+          return cardState.get(card.id);
+        }
+
+        function visibleCards() {
+          return (data.cards || []).filter((c) => {
+            if (scope === "factory") return c.inFactory;
+            if (scope === "decisions") return c.labels.includes("needs-decision") || c.kind === "needs-decision";
+            if (scope === "prs") return c.itemType === "pr";
+            return true;
+          });
+        }
+
+        function renderTelemetry() {
+          const f = data.factory;
+          const dot = $("#lineDot");
+          const pillText = $("#lineStatusText");
+          if (f && f.reachable) {
+            const st = f.line?.state || "unknown";
+            const paused = f.line?.paused;
+            dot.className = "dot" + (paused ? " dot--warn" : st !== "on" ? " dot--off" : "");
+            pillText.textContent = `rtx5090 · line ${paused ? "PAUSED" : st.toUpperCase()} · ${f.activeWorkers.length} worker${f.activeWorkers.length === 1 ? "" : "s"}`;
+            $("#weeklyStat").textContent = `7d: ${f.weeklyMerged} merged · ${f.weeklyHandedBack} handed back`;
+            $("#telemetrySub").textContent =
+              `${f.readyQueueCount} ready in queue · ${f.activeReviews.length} in review · updated ${f.ageSeconds ?? 0}s ago`;
+
+            const ws = $("#workersStrip");
+            if (f.activeWorkers.length) {
+              ws.style.display = "flex";
+              ws.innerHTML = f.activeWorkers
+                .map(
+                  (w) =>
+                    `<div class="worker-row"><span>⚙ ${esc(w.repoKey)} #${w.issue}</span><span>${esc(w.status)} · ${w.quiet_min ?? 0}m quiet</span></div>`,
+                )
+                .join("");
+            } else {
+              ws.style.display = "none";
+            }
+          } else {
+            dot.className = "dot dot--off";
+            pillText.textContent = `rtx5090 unreachable (GitHub live)`;
+            $("#telemetrySub").textContent = data.statusError || "Showing GitHub queue only";
+          }
+
+          const list = visibleCards();
+          const done = list.filter((c) => getState(c).done).length;
+          $("#doneCount").textContent = String(done);
+          $("#visibleTotal").textContent = String(list.length);
+          const pct = list.length ? Math.round((done / list.length) * 100) : 100;
+          $("#meterFill").style.width = pct + "%";
+          $("#meterFill").dataset.complete = String(done === list.length && list.length > 0);
+        }
+
+        function renderQueue() {
+          const list = visibleCards();
+          const ul = $("#queueList");
+          if (!list.length) {
+            ul.innerHTML = `<li style="padding:14px 8px;font-size:12.5px;color:var(--ks-text-faint);">Nothing waiting in this filter.</li>`;
+            return;
+          }
+          if (activeIndex >= list.length) activeIndex = list.length - 1;
+          if (activeIndex < 0) activeIndex = 0;
+
+          ul.innerHTML = list
+            .map((c, i) => {
+              const st = getState(c);
+              const tone = st.done ? "done" : c.badgeTone;
+              const shortRepo = c.repo.split("/").pop();
+              return `
+            <li>
+              <button type="button" class="queue-item" data-idx="${i}" aria-current="${i === activeIndex}" data-done="${st.done}">
+                <span class="queue-num">${st.done ? "✓" : i + 1}</span>
+                <span class="queue-meta">
+                  <span class="queue-title">${esc(c.title)}</span>
+                  <span class="queue-sub">${esc(shortRepo)} #${c.number}</span>
+                </span>
+                <span class="queue-badge" data-tone="${tone}">${st.done ? "Done" : esc(c.itemType === "pr" ? "PR" : c.kind === "needs-decision" ? "Decide" : "Human")}</span>
+              </button>
+            </li>
+          `;
+            })
+            .join("");
+
+          ul.querySelectorAll("[data-idx]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeIndex = Number(btn.dataset.idx);
+              renderAll();
+            });
+          });
+        }
+
+        async function ensureDetail(card) {
+          if (details.has(card.id)) return details.get(card.id);
+          try {
+            const res = await fetch(
+              `/api/detail?type=${card.itemType}&repo=${encodeURIComponent(card.repo)}&number=${card.number}`,
+            );
+            const d = await res.json();
+            if (res.ok) {
+              details.set(card.id, d);
+              const cur = visibleCards()[activeIndex];
+              if (cur && cur.id === card.id) renderCard();
+            }
+          } catch {}
+          return details.get(card.id);
+        }
+
+        function renderCopilot(card) {
+          const scroll = $("#copilotScroll");
+          if (!card) {
+            scroll.innerHTML = `<div class="cp-msg"><small>Co-Pilot</small>Select a card to inspect it with Claude.</div>`;
+            return;
+          }
+          const logs = copilotLogs.get(card.id) || [];
+          if (!logs.length) {
+            scroll.innerHTML = `
+            <div class="cp-msg">
+              <small>Co-Pilot · ${esc(card.repo.split("/").pop())}#${card.number}</small>
+              Click <strong>Recommend</strong> above or ask a question below. Claude will read the live issue/PR body, comments, and diff and give you a verdict.
+            </div>
+          `;
+            return;
+          }
+          scroll.innerHTML = logs
+            .map(
+              (m) => `
+          <div class="cp-msg ${m.role === "user" ? "cp-msg--user" : ""}">
+            <small>${m.role === "user" ? "You" : "Claude"}</small>
+            ${m.loading ? '<span class="spinner"></span> Reading live context…' : mdToHtml(m.text)}
+          </div>
+        `,
+            )
+            .join("");
+          scroll.scrollTop = scroll.scrollHeight;
+        }
+
+        function renderCard() {
+          const list = visibleCards();
+          const mount = $("#cardMount");
+          $("#btnPrev").disabled = activeIndex <= 0;
+          $("#btnNext").disabled = activeIndex >= list.length - 1;
+
+          if (!list.length) {
+            $("#stageStatus").textContent = `All clear in "${scope}"`;
+            mount.innerHTML = `
+            <article class="lc-card">
+              <h2 class="lc-title">Nothing waiting on you here.</h2>
+              <p style="margin:0;color:var(--ks-text-muted);font-size:14px;">Switch to <strong>All</strong> in the left rail to see wider GitHub <code>ready-for-human</code> / <code>needs-decision</code> issues, or hit <strong>↻ Refresh</strong>.</p>
+            </article>
+          `;
+            renderCopilot(null);
+            return;
+          }
+
+          const card = list[activeIndex];
+          const st = getState(card);
+          const det = details.get(card.id);
+          if (!det) ensureDetail(card);
+
+          $("#stageStatus").textContent = `${activeIndex + 1} of ${list.length} · ${card.repo}#${card.number}`;
+          renderCopilot(card);
+
+          const opts = optionsFor(card);
+          const selOpt = opts.find((o) => o.value === st.selected) || opts[0];
+
+          // Build detail panel
+          let detailSection = `<div class="detail-box"><span class="spinner"></span> Fetching live GitHub details…</div>`;
+          if (det) {
+            const comments = Array.isArray(det.comments) ? det.comments : [];
+            const lastComment = comments.length ? comments[comments.length - 1] : null;
+            let prExtras = "";
+            if (card.itemType === "pr") {
+              const checks = Array.isArray(det.statusCheckRollup) ? det.statusCheckRollup : [];
+              const failCount = checks.filter((c) =>
+                ["FAILURE", "ERROR", "TIMED_OUT"].includes(c.conclusion || c.state),
+              ).length;
+              const passCount = checks.filter((c) => (c.conclusion || c.state) === "SUCCESS").length;
+              prExtras = `
+              <div class="pr-stats">
+                <span class="stat-chip">+${det.additions ?? 0} / -${det.deletions ?? 0} (${det.changedFiles ?? 0} files)</span>
+                <span class="stat-chip">${esc(det.headRefName || "")} → ${esc(det.baseRefName || "main")}</span>
+                ${checks.length ? `<span class="stat-chip ${failCount ? "stat-chip--fail" : "stat-chip--ok"}">${failCount ? `${failCount} failed` : `${passCount}/${checks.length} checks green`}</span>` : ""}
+                ${det.diffPreview ? `<button type="button" class="mini-link" id="btnToggleDiff">${st.showDiff ? "Hide diff" : "Inspect diff"}</button>` : ""}
+              </div>
+              ${st.showDiff && det.diffPreview ? `<pre class="diff-pre">${esc(det.diffPreview)}</pre>` : ""}
+            `;
+            }
+
+            detailSection = `
+            ${prExtras}
+            <div class="detail-toolbar">
+              <span>${comments.length} comment${comments.length === 1 ? "" : "s"} · labels: ${esc((card.labels || []).join(", ") || "none")}</span>
+              <div style="display:inline-flex;gap:12px;">
+                <button type="button" class="mini-link" id="btnToggleExpand">${st.expanded ? "Compact" : "Expand"}</button>
+                <a class="mini-link" href="${esc(card.url)}" target="_blank" rel="noopener">Open on GitHub ↗</a>
+              </div>
+            </div>
+            <div class="detail-box ${st.expanded ? "is-expanded" : ""}">
+              ${mdToHtml(det.body)}
+              ${lastComment ? `<hr style="border:0;border-top:1px solid var(--rule);margin:12px 0;" /><p style="font-family:var(--font-mono);font-size:11px;color:var(--ks-text-faint);margin-bottom:4px;">Latest comment by @${esc(lastComment.author?.login || "unknown")}:</p>${mdToHtml(lastComment.body)}` : ""}
+            </div>
+          `;
+          }
+
+          const isConfirmingMerge = st.selected === "merge-pr" && st.confirmMerge;
+          const primaryLabel = st.busy
+            ? "Applying…"
+            : isConfirmingMerge
+              ? `Confirm squash-merge #${card.number} →`
+              : `${selOpt.label} ↵`;
+
+          const footHtml = st.done
+            ? `
+          <div class="receipt-bar">
+            <span>✓ ${esc(st.summary)}</span>
+            <button type="button" class="btn btn--primary btn--sm" id="btnNextCard">Next →</button>
+          </div>
+        `
+            : `
+          <textarea class="note-input" id="noteInput" placeholder="Add your decision note / steer message / PR comment (optional for defer/merge)…">${esc(st.note)}</textarea>
+          <div class="action-row">
+            <span style="font-size:11.5px;color:var(--ks-text-faint);">
+              ${isConfirmingMerge ? "Second click confirms real GitHub merge." : "Executes live via gh CLI"}
+            </span>
+            <div style="display:inline-flex;gap:8px;">
+              <button type="button" class="btn btn--secondary btn--sm" id="btnSkipCard" ${st.busy ? "disabled" : ""}>Skip</button>
+              <button type="button" class="btn ${isConfirmingMerge ? "btn--danger" : "btn--primary"}" id="btnExecute" ${st.busy ? "disabled" : ""}>${esc(primaryLabel)}</button>
+            </div>
+          </div>
+        `;
+
+          mount.innerHTML = `
+          <article class="lc-card">
+            <header class="lc-head">
+              <div class="lc-meta">
+                <span class="agent-badge">${esc(card.sourceBadge)}</span>
+                <strong>${esc(card.source)}</strong>
+                <span>·</span>
+                <a class="lc-repo" href="${esc(card.url)}" target="_blank" rel="noopener">${esc(card.repo)} #${card.number}</a>
+              </div>
+              <span class="lc-origin" data-tone="${card.badgeTone}">${esc(card.badge)}</span>
+            </header>
+
+            <h2 class="lc-title">${esc(card.title)}</h2>
+
+            ${
+              card.handbackComment
+                ? `
+              <div class="handback-callout">
+                <b>Factory status note</b>
+                ${esc(card.handbackComment)}
+              </div>
+            `
+                : ""
+            }
+
+            ${detailSection}
+
+            <div class="choice-list" role="radiogroup">
+              ${opts
+                .map(
+                  (o, idx) => `
+                <div class="choice-opt" role="radio" tabindex="0" aria-checked="${st.selected === o.value}" data-selected="${st.selected === o.value}" data-opt="${o.value}">
+                  <span class="choice-key">${idx + 1}</span>
+                  <div>
+                    <div class="choice-label">${esc(o.label)}</div>
+                    <div class="choice-desc">${esc(o.desc)}</div>
+                  </div>
+                </div>
+              `,
+                )
+                .join("")}
+            </div>
+
+            <footer class="lc-foot">${footHtml}</footer>
+          </article>
+        `;
+
+          wireCardEvents(card, st);
+        }
+
+        function wireCardEvents(card, st) {
+          $("#cardMount")
+            .querySelectorAll("[data-opt]")
+            .forEach((el) => {
+              el.addEventListener("click", () => {
+                st.selected = el.dataset.opt;
+                st.confirmMerge = false;
+                renderCard();
+              });
+            });
+
+          const exp = $("#btnToggleExpand");
+          if (exp)
+            exp.addEventListener("click", () => {
+              st.expanded = !st.expanded;
+              renderCard();
+            });
+
+          const diffBtn = $("#btnToggleDiff");
+          if (diffBtn)
+            diffBtn.addEventListener("click", () => {
+              st.showDiff = !st.showDiff;
+              renderCard();
+            });
+
+          const noteEl = $("#noteInput");
+          if (noteEl)
+            noteEl.addEventListener("input", () => {
+              st.note = noteEl.value;
+            });
+
+          const skipBtn = $("#btnSkipCard");
+          if (skipBtn)
+            skipBtn.addEventListener("click", () => {
+              st.done = true;
+              st.summary = "Deferred (no GitHub changes)";
+              renderAll();
+              advanceNext();
+            });
+
+          const nextBtn = $("#btnNextCard");
+          if (nextBtn) nextBtn.addEventListener("click", advanceNext);
+
+          const execBtn = $("#btnExecute");
+          if (execBtn) execBtn.addEventListener("click", () => runCardAction(card, st));
+        }
+
+        async function runCardAction(card, st) {
+          if (st.busy || st.done) return;
+          if (st.selected === "skip") {
+            st.done = true;
+            st.summary = "Deferred (no GitHub changes)";
+            renderAll();
+            advanceNext();
+            return;
+          }
+          if (st.selected === "merge-pr" && !st.confirmMerge) {
+            st.confirmMerge = true;
+            renderCard();
+            toast(`Click again or press Enter to squash-merge PR #${card.number}`);
+            return;
+          }
+
+          st.busy = true;
+          renderCard();
+          try {
+            const res = await fetch("/api/action", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                itemType: card.itemType,
+                repo: card.repo,
+                number: card.number,
+                action: st.selected,
+                note: st.note,
+              }),
+            });
+            const out = await res.json();
+            if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+            st.done = true;
+            st.confirmMerge = false;
+            st.summary = out.summary;
+            toast(out.summary);
+            renderAll();
+            setTimeout(advanceNext, 750);
+          } catch (err) {
+            toast(`Failed: ${err.message}`);
+          } finally {
+            st.busy = false;
+            renderCard();
+          }
+        }
+
+        function advanceNext() {
+          const list = visibleCards();
+          const nextOpen = list.findIndex((c, i) => i > activeIndex && !getState(c).done);
+          if (nextOpen !== -1) {
+            activeIndex = nextOpen;
+            renderAll();
+            return;
+          }
+          const anyOpen = list.findIndex((c) => !getState(c).done);
+          if (anyOpen !== -1) {
+            activeIndex = anyOpen;
+            renderAll();
+            return;
+          }
+          renderAll();
+        }
+
+        function renderAll() {
+          renderTelemetry();
+          renderQueue();
+          renderCard();
+        }
+
+        async function askCopilot(question) {
+          const card = visibleCards()[activeIndex];
+          if (!card || !question.trim()) return;
+          const logs = copilotLogs.get(card.id) || [];
+          logs.push({ role: "user", text: question.trim() });
+          const pending = { role: "assistant", text: "", loading: true };
+          logs.push(pending);
+          copilotLogs.set(card.id, logs);
+          renderCopilot(card);
+
+          try {
+            const res = await fetch("/api/ask", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ card, question: question.trim() }),
+            });
+            const out = await res.json();
+            pending.loading = false;
+            pending.text = res.ok ? out.reply : `**Error:** ${out.error || res.status}`;
+          } catch (err) {
+            pending.loading = false;
+            pending.text = `**Error:** ${err.message}`;
+          }
+          renderCopilot(card);
+        }
+
+        async function loadLoop(refresh = false) {
+          $("#btnRefresh").disabled = true;
+          try {
+            const res = await fetch(`/api/loop${refresh ? "?refresh=1" : ""}`);
+            const payload = await res.json();
+            if (!res.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+            data = payload;
+            renderAll();
+            if (refresh) toast(`Refreshed (${data.cards.length} total items)`);
+          } catch (err) {
+            toast(`Refresh failed: ${err.message}`);
+          } finally {
+            $("#btnRefresh").disabled = false;
+          }
+        }
+
+        // Global bindings
+        $("#btnRefresh").addEventListener("click", () => loadLoop(true));
+        $("#btnLighting").addEventListener("click", () => {
+          const html = document.documentElement;
+          const next = html.dataset.lighting === "day" ? "sunset" : "day";
+          html.dataset.lighting = next;
+          $("#lightingIcon").textContent = next === "day" ? "☀" : "◐";
+          $("#lightingLabel").textContent = next === "day" ? "Day" : "Sunset";
+        });
+        $("#btnToggleCopilot").addEventListener("click", () => {
+          const closed = document.body.classList.toggle("copilot-closed");
+          $("#btnToggleCopilot").setAttribute("aria-pressed", String(!closed));
+        });
+        $("#btnPrev").addEventListener("click", () => {
+          if (activeIndex > 0) {
+            activeIndex--;
+            renderAll();
+          }
+        });
+        $("#btnNext").addEventListener("click", () => {
+          if (activeIndex < visibleCards().length - 1) {
+            activeIndex++;
+            renderAll();
+          }
+        });
+
+        document.querySelectorAll(".scope-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            scope = tab.dataset.scope;
+            activeIndex = 0;
+            document.querySelectorAll(".scope-tab").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+            renderAll();
+          });
+        });
+
+        $("#btnQuickBrief").addEventListener("click", () => {
+          askCopilot(
+            "Give me a crisp verdict: what is this asking for, what are the real risks/tradeoffs, and which button should I press (plus a suggested 1-line note if needed)?",
+          );
+        });
+
+        $("#copilotForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = $("#copilotInput");
+          if (!inp.value.trim()) return;
+          const q = inp.value;
+          inp.value = "";
+          askCopilot(q);
+        });
+
+        $("#copilotInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            $("#copilotForm").requestSubmit();
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          const tag = e.target?.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA") {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && e.target.id === "noteInput") {
+              e.preventDefault();
+              const card = visibleCards()[activeIndex];
+              if (card) runCardAction(card, getState(card));
+            }
+            return;
+          }
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            $("#btnPrev").click();
+            return;
+          }
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            $("#btnNext").click();
+            return;
+          }
+          const card = visibleCards()[activeIndex];
+          if (!card) return;
+          const st = getState(card);
+          const opts = optionsFor(card);
+          if (!st.done && ["1", "2", "3", "4"].includes(e.key)) {
+            const opt = opts[Number(e.key) - 1];
+            if (opt) {
+              st.selected = opt.value;
+              st.confirmMerge = false;
+              renderCard();
+            }
+            return;
+          }
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (st.done) advanceNext();
+            else runCardAction(card, st);
+          }
+        });
+
+        loadLoop(true);
+      })();
+    </script>
+  </body>
+</html>

@@ -763,11 +763,11 @@ test("annotation card title renders selected tag as an html element name", () =>
 test("annotation card shadow styles use Lavish design-system variables", () => {
   const js = createSdkJs("abc");
 
-  assert.match(js, /--ink-900:#0f1115/);
-  assert.match(js, /--accent:#f4c95d/);
+  assert.match(js, /--ink-900:#f4f0e8/);
+  assert.match(js, /--accent:#d6a632/);
   assert.match(js, /--font-sans:/);
   assert.match(js, /font-family:var\(--font-sans\)/);
-  assert.match(js, /:focus-visible\{outline:2px solid var\(--accent\);outline-offset:2px/);
+  assert.match(js, /:focus-visible\{outline:2px solid #2b6b64;outline-offset:2px/);
 });
 
 test("chrome top bar uses an Annotate switch instead of a labeled toggle button", () => {
@@ -784,27 +784,26 @@ test("annotate switch shows a brass track and ink knob when enabled", async () =
   const js = await chromeClientSource();
   const css = await chromeCssSource();
 
-  assert.match(css, /\.annotate-switch\[aria-pressed="true"\] \.switch-track\{background:var\(--accent\)/);
-  assert.match(css, /\.annotate-switch\[aria-pressed="true"\] \.switch-knob\{[^}]*background:var\(--accent-ink\)/);
+  assert.match(css, /\.annotate-switch\[aria-pressed="true"\] \.switch-track\{background:var\(--ks-ink\)/);
+  assert.match(css, /\.annotate-switch\[aria-pressed="true"\] \.switch-knob\{[^}]*background:var\(--ks-kinpaku\)/);
   assert.match(js, /annotationSwitch\.setAttribute\("aria-pressed", String\(annotation\)\)/);
 });
 
 test("chrome declares the Lavish design-system tokens", async () => {
   const css = await chromeCssSource();
 
-  assert.match(css, /--ink-900:#0f1115/);
-  assert.match(css, /--cream-100:#f7f3ea/);
-  assert.match(css, /--brass-500:#f4c95d/);
+  assert.match(css, /--ks-paper:oklch\(97\.6% \.005 82\)/);
+  assert.match(css, /--ks-kinpaku:oklch\(84% \.19/);
   assert.match(css, /--font-serif:/);
   assert.match(css, /--font-sans:/);
   assert.match(css, /--text-display:92px/);
   assert.match(css, /--lh-display:1/);
   assert.match(css, /--space-32:64px/);
-  assert.match(css, /--shadow-floating:0 20px 70px rgba\(0,0,0,.35\)/);
-  assert.match(css, /--ease:cubic-bezier\(.2,.6,.2,1\)/);
+  assert.match(css, /--shadow-floating:/);
+  assert.match(css, /--ease:cubic-bezier\(.2,.8,.2,1\)/);
   assert.match(css, /--dur-slow:320ms/);
-  assert.match(css, /--bar-h:56px/);
-  assert.match(css, /--panel-w:360px/);
+  assert.match(css, /--bar-h:52px/);
+  assert.match(css, /--panel-w:368px/);
 });
 
 test("artifact SDK uses design-token aliases for annotation highlight and shadow UI", () => {
@@ -823,7 +822,7 @@ test("chrome uses the annotation outline as the keyboard focus outline", async (
   const css = await chromeCssSource();
 
   assert.match(css, /:focus-visible\{outline:var\(--annotate-outline\);outline-offset:var\(--annotate-offset\)/);
-  assert.match(css, /--annotate-outline:2px solid var\(--accent\)/);
+  assert.match(css, /--annotate-outline:2px solid var\(--ks-patina-deep\)/);
   assert.match(css, /--annotate-offset:2px/);
 });
 
@@ -854,7 +853,7 @@ test("chrome top bar follows the design mock wordmark and overflow menu treatmen
   assert.match(html, /class="brand-mark">Lavish/);
   assert.match(html, /class="brand-support">Editor/);
   assert.match(css, /font-family:var\(--font-serif\)/);
-  assert.match(css, /letter-spacing:\.18em/);
+  assert.match(css, /letter-spacing:\.16em/);
   assert.match(html, /class="more-button" id="moreButton"/);
   assert.match(html, /class="menu more-menu" id="moreMenu" hidden/);
   assert.doesNotMatch(html, /class="file-input"/);
@@ -870,7 +869,7 @@ test("overflow menu shows the artifact path with a copy affordance", async () =>
   assert.match(html, /class="menu-file" id="copyPath"[^>]*title="Copy path · \/tmp\/artifact\/index\.html"/);
   assert.match(html, /class="copy-hint"/);
   assert.match(css, /\.menu-file\{[^}]*font-family:var\(--font-mono\)/);
-  assert.match(css, /\.copy-hint\.copied\{color:var\(--accent-hover\)/);
+  assert.match(css, /\.copy-hint\.copied\{color:var\(--ks-patina-deep\)/);
 });
 
 test("overflow menu path keeps the file name visible and elides the directories", async () => {
@@ -963,7 +962,7 @@ test("overflow menu offers publishing an ht-ml.app link via a share dialog", asy
   // The codebase has no global [hidden] rule, so display-setting overlays need explicit
   // [hidden] rules or they show through before they should (e.g. the result block).
   assert.match(css, /\.share-overlay\[hidden\]\{display:none;?\}/);
-  assert.match(css, /\.share-result\[hidden\]\{display:none;?\}/);
+  assert.match(css, /\.share-result\[hidden\],\.share-result label\[hidden\]\{display:none;?\}/);
   assert.match(js, /const shareArtifactButton/);
   assert.match(js, /async function publishShare/);
   assert.match(js, /fetch\("\/api\/" \+ key \+ "\/share"/);
@@ -1017,18 +1016,16 @@ test("chrome centers the top bar row while bottom-aligning the identity cluster"
   const css = await chromeCssSource();
 
   assert.match(css, /\.bar\{[^}]*align-items:center/);
-  assert.match(css, /\.brand\{[^}]*height:22px/);
-  assert.match(css, /\.brand\{[^}]*align-items:flex-end/);
+  assert.match(css, /\.brand\{[^}]*align-items:center/);
 });
 
 test("chrome chat bubbles follow the preview mock shades", async () => {
   const css = await chromeCssSource();
 
-  assert.match(css, /\.bubble\.user\{[^}]*background:var\(--bg-elevated\)/);
-  assert.match(css, /\.bubble\.user\{[^}]*border-color:var\(--border-strong\)/);
-  assert.match(css, /\.bubble\.agent\{[^}]*background:transparent/);
+  assert.match(css, /\.bubble\.user\{[^}]*background:var\(--ks-paper-tint\)/);
+  assert.match(css, /\.bubble\.agent\{[^}]*background:var\(--bg-elevated\)/);
   assert.match(css, /\.bubble\.agent\{[^}]*border-color:var\(--border-subtle\)/);
-  assert.match(css, /border-top-color:var\(--accent\)/);
+  assert.match(css, /border-top-color:var\(--ks-patina-deep\)/);
 });
 
 test("chrome includes a chat-like prompt composer and agent reply listener", async () => {
@@ -3691,7 +3688,7 @@ test("/chrome.css serves the extracted chrome stylesheet", async () => {
 
     assert.equal(res.status, 200);
     assert.match(res.headers.get("content-type") || "", /text\/css/);
-    assert.match(normalizeCssForAssertions(body), /--ink-900:#0f1115/);
+    assert.match(normalizeCssForAssertions(body), /--ks-paper:oklch\(97\.6% \.005 82\)/);
     assert.match(
       normalizeCssForAssertions(body),
       /\.layout\{[^}]*grid-template-columns:minmax\(0,1fr\) ?var\(--panel-w\)/,
@@ -6548,7 +6545,7 @@ test("ended session shows an overlay card over the dimmed chrome", async () => {
   assert.match(html, /class="ended-copy">\/tmp\/artifact\.html</);
   assert.doesNotMatch(html, /The agent polling loop can stop\./);
   assert.match(css, /\.ended-overlay\{[^}]*inset:var\(--bar-h\) 0 0 0/);
-  assert.match(css, /\.ended-overlay\{[^}]*background:rgba\(15,17,21,.86\)/);
+  assert.match(css, /\.ended-overlay\{[^}]*background:oklch\(97% \.006 82 \/ \.86\)/);
   assert.match(css, /\.ended-title\{[^}]*font-family:var\(--font-serif\)/);
   assert.match(js, /endedOverlay\.hidden = false/);
   assert.match(js, /annotationSwitch\.disabled = true/);

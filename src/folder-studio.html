@@ -1,0 +1,2540 @@
+<!doctype html>
+<html lang="en" data-lighting="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lavish Studio — Talk with your folder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&family=Alumni+Sans:wght@200;300;400;500&family=EB+Garamond:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ks-paper: oklch(97.6% 0.005 82);
+        --ks-paper-raised: oklch(99.5% 0.003 82);
+        --ks-paper-deep: oklch(94.8% 0.008 82);
+        --ks-paper-tint: oklch(96.2% 0.018 83);
+        --ks-ink: oklch(19% 0.01 80);
+        --ks-text: oklch(25% 0.01 80);
+        --ks-text-muted: oklch(45% 0.01 80);
+        --ks-text-faint: oklch(55% 0.01 80);
+
+        --ks-kinpaku: oklch(84% 0.19 80.46);
+        --ks-kinpaku-vivid: oklch(87% 0.2 85);
+        --ks-kinpaku-pale: oklch(94.5% 0.048 84);
+        --ks-kinpaku-rich: oklch(73% 0.14 82);
+        --ks-kinpaku-deep: oklch(54% 0.095 78);
+        --ks-on-gold: oklch(16% 0.018 85);
+
+        --ks-patina: oklch(68% 0.115 186);
+        --ks-patina-pale: oklch(93.5% 0.03 186);
+        --ks-patina-deep: oklch(42% 0.074 186);
+        --ks-patina-ink: oklch(31% 0.055 186);
+
+        --ks-vermilion: oklch(52% 0.165 34);
+        --ks-vermilion-pale: oklch(94.5% 0.035 34);
+
+        --ks-instrument: oklch(21% 0.008 80);
+        --ks-instrument-text: oklch(92% 0.006 82);
+
+        --border: oklch(18% 0.01 80 / 0.13);
+        --border-subtle: oklch(18% 0.01 80 / 0.085);
+        --border-strong: oklch(18% 0.01 80 / 0.22);
+
+        --cap-lift:
+          inset 0 1px 0 oklch(100% 0 0 / 0.92), 0 1px 0 oklch(15% 0.01 80 / 0.1), 0 2px 4px oklch(15% 0.01 80 / 0.05);
+        --cap-press: inset 0 1px 2px oklch(15% 0.01 80 / 0.14);
+        --shadow-card: 0 1px 1px oklch(15% 0.01 80 / 0.035), 0 3px 10px -2px oklch(15% 0.01 80 / 0.06);
+        --shadow-floating:
+          0 0 0 0.5px oklch(15% 0.01 80 / 0.09), 0 14px 32px -8px oklch(15% 0.01 80 / 0.13),
+          0 32px 68px -18px oklch(15% 0.01 80 / 0.19);
+
+        --font-sans: "Albert Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+        --font-serif: "EB Garamond", "Iowan Old Style", Georgia, serif;
+        --font-display: "Alumni Sans", "Albert Sans", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --bar-h: 54px;
+        --chat-w: clamp(340px, 32vw, 430px);
+
+        --horizon-a: #e1ecee;
+        --horizon-b: #f1e9d8;
+        --horizon-c: #f8f5ed;
+        --hill-1: #bfd0ca;
+        --hill-2: #9ab2a3;
+      }
+
+      html[data-lighting="sunset"] {
+        --ks-paper: oklch(96.4% 0.011 68);
+        --ks-paper-raised: oklch(98.9% 0.008 70);
+        --ks-paper-deep: oklch(93.1% 0.015 66);
+        --horizon-a: #d2c1cd;
+        --horizon-b: #ecc8ac;
+        --horizon-c: #f6e7d3;
+        --hill-1: #b8a3a6;
+        --hill-2: #988687;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--ks-paper);
+        color: var(--ks-ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      /* ── Top Banner ─────────────────────────────────────────────────────── */
+      .bar {
+        height: var(--bar-h);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 18px;
+        background: oklch(99.2% 0.003 82 / 0.96);
+        border-bottom: 1px solid var(--border-subtle);
+        box-shadow:
+          0 1px 0 oklch(100% 0 0 / 0.7),
+          0 4px 14px -8px oklch(15% 0.01 80 / 0.08);
+        position: relative;
+        z-index: 20;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        flex: none;
+      }
+
+      .brand-seal {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--ks-ink);
+        display: grid;
+        place-items: center;
+        box-shadow: var(--cap-lift);
+      }
+
+      .brand-seal::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 2px;
+        background: var(--ks-kinpaku);
+        display: block;
+      }
+
+      .brand-mark {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 22px;
+        line-height: 1;
+        color: var(--ks-ink);
+      }
+
+      .brand-sub {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ks-text-faint);
+        position: relative;
+        top: 1px;
+      }
+
+      .folder-picker-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        max-width: min(380px, 40vw);
+        padding: 0 12px;
+        margin-left: 6px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--ks-paper-raised);
+        color: var(--ks-ink);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        box-shadow: var(--cap-lift);
+        transition:
+          border-color 140ms var(--ease),
+          background 140ms var(--ease);
+      }
+
+      .folder-picker-btn:hover {
+        border-color: var(--border-strong);
+        background: var(--ks-paper);
+      }
+
+      .folder-name-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .folder-change-hint {
+        font-size: 11px;
+        color: var(--ks-text-faint);
+        flex: none;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      .pill-btn {
+        appearance: none;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--ks-paper-raised);
+        color: var(--ks-text-muted);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        box-shadow: var(--cap-lift);
+        white-space: nowrap;
+        transition:
+          color 130ms var(--ease),
+          border-color 130ms var(--ease),
+          background 130ms var(--ease);
+      }
+
+      .pill-btn:hover {
+        color: var(--ks-ink);
+        border-color: var(--border-strong);
+      }
+
+      .pill-btn:active {
+        transform: translateY(1px);
+        box-shadow: var(--cap-press);
+      }
+
+      .live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--ks-patina-deep);
+        flex: none;
+      }
+
+      /* ── Main Split Workspace ───────────────────────────────────────────── */
+      .workspace {
+        height: calc(100vh - var(--bar-h));
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--chat-w);
+        min-height: 0;
+      }
+
+      /* ── Left Folder Canvas ─────────────────────────────────────────────── */
+      .canvas {
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .canvas.is-dropping::after {
+        content: "Drop files anywhere to add them to this folder";
+        position: fixed;
+        inset: calc(var(--bar-h) + 14px) calc(var(--chat-w) + 14px) 14px 14px;
+        z-index: 40;
+        border-radius: 20px;
+        border: 2px dashed var(--ks-kinpaku-rich);
+        background: oklch(98% 0.02 84 / 0.9);
+        backdrop-filter: blur(8px);
+        display: grid;
+        place-items: center;
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 26px;
+        color: var(--ks-ink);
+        pointer-events: none;
+      }
+
+      /* Atmospheric Horizon Header Strip */
+      .canvas-hero {
+        position: relative;
+        padding: 26px 28px 20px;
+        border-bottom: 1px solid var(--border-subtle);
+        overflow: hidden;
+        flex: none;
+      }
+
+      .canvas-hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .canvas-hero-bg svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .canvas-hero-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .hero-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .hero-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: clamp(38px, 3.6vw, 52px);
+        line-height: 0.96;
+        color: var(--ks-ink);
+      }
+
+      .hero-meta {
+        margin: 5px 0 0;
+        font-size: 13px;
+        color: var(--ks-text-muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .hero-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn {
+        appearance: none;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 10px;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background 130ms var(--ease),
+          border-color 130ms var(--ease),
+          transform 130ms var(--ease);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn--secondary {
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--border);
+        color: var(--ks-ink);
+        box-shadow: var(--cap-lift);
+      }
+
+      .btn--secondary:hover {
+        border-color: var(--border-strong);
+        background: var(--ks-paper);
+      }
+
+      .btn--primary {
+        background: var(--ks-ink);
+        border: 1px solid var(--ks-ink);
+        color: var(--ks-paper-raised);
+        box-shadow: 0 2px 6px oklch(15% 0.01 80 / 0.16);
+      }
+
+      .btn--primary:hover {
+        background: oklch(28% 0.01 80);
+      }
+      .btn--primary:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn--sm {
+        height: 30px;
+        padding: 0 11px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+
+      /* Filter + Search Toolbar */
+      .filter-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .filter-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+
+      .filter-tab {
+        appearance: none;
+        border: 1px solid transparent;
+        background: oklch(99.5% 0.003 82 / 0.72);
+        color: var(--ks-text-muted);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 5px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 130ms var(--ease);
+      }
+
+      .filter-tab:hover {
+        color: var(--ks-ink);
+        background: var(--ks-paper-raised);
+      }
+
+      .filter-tab[aria-pressed="true"] {
+        background: var(--ks-ink);
+        color: var(--ks-paper-raised);
+      }
+
+      .search-box {
+        position: relative;
+        min-width: 200px;
+        flex: 0 1 260px;
+      }
+
+      .search-box input {
+        width: 100%;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: oklch(99.5% 0.003 82 / 0.88);
+        color: var(--ks-ink);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        outline: none;
+      }
+
+      .search-box input:focus {
+        border-color: var(--ks-patina-deep);
+        background: var(--ks-paper-raised);
+      }
+
+      /* ── Shelf Grid ─────────────────────────────────────────────────────── */
+      .canvas-body {
+        padding: 22px 28px 40px;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .shelf-group {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        margin-bottom: 24px;
+      }
+
+      .shelf-group:last-child {
+        margin-bottom: 0;
+      }
+
+      .shelf-group-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 7px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .shelf-group-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--ks-ink);
+      }
+
+      .shelf-group-count {
+        font-weight: 400;
+        color: var(--ks-text-faint);
+      }
+
+      .shelf-group-focus {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--ks-paper-raised);
+        color: var(--ks-text-muted);
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .shelf-group-focus:hover {
+        color: var(--ks-ink);
+        border-color: var(--border-strong);
+      }
+
+      .shelf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+        gap: 16px;
+      }
+
+      .file-card {
+        position: relative;
+        border-radius: 16px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        transition:
+          transform 160ms var(--ease),
+          border-color 160ms var(--ease),
+          box-shadow 160ms var(--ease);
+      }
+
+      .file-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-strong);
+        box-shadow: 0 8px 22px -8px oklch(15% 0.01 80 / 0.14);
+      }
+
+      .file-card[data-focused="true"] {
+        border-color: var(--ks-kinpaku-rich);
+        box-shadow:
+          0 0 0 1.5px var(--ks-kinpaku-rich),
+          var(--shadow-card);
+      }
+
+      .file-thumb {
+        height: 136px;
+        background: var(--ks-paper-deep);
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .file-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .file-kind-glyph {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: var(--ks-text-muted);
+      }
+
+      .file-ext-tag {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 7px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--border);
+        color: var(--ks-ink);
+        box-shadow: var(--cap-lift);
+      }
+
+      .file-ext-tag[data-kind="pdf"] {
+        background: var(--ks-vermilion-pale);
+        color: var(--ks-vermilion);
+        border-color: oklch(52% 0.165 34 / 0.25);
+      }
+      .file-ext-tag[data-kind="markdown"],
+      .file-ext-tag[data-kind="doc"] {
+        background: var(--ks-kinpaku-pale);
+        color: var(--ks-on-gold);
+        border-color: oklch(73% 0.14 82 / 0.35);
+      }
+      .file-ext-tag[data-kind="data"] {
+        background: var(--ks-patina-pale);
+        color: var(--ks-patina-ink);
+        border-color: oklch(42% 0.074 186 / 0.28);
+      }
+
+      .focus-toggle {
+        position: absolute;
+        top: 9px;
+        right: 9px;
+        z-index: 3;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 999px;
+        border: 1px solid oklch(18% 0.01 80 / 0.15);
+        background: oklch(99.5% 0.003 82 / 0.92);
+        backdrop-filter: blur(8px);
+        color: var(--ks-text-muted);
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 130ms var(--ease);
+      }
+
+      .focus-toggle:hover {
+        color: var(--ks-ink);
+        border-color: var(--border-strong);
+      }
+
+      .file-card[data-focused="true"] .focus-toggle {
+        background: var(--ks-ink);
+        border-color: var(--ks-ink);
+        color: var(--ks-kinpaku);
+      }
+
+      .file-info {
+        padding: 12px 13px 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .file-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ks-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .file-sub {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ks-text-faint);
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .empty-shelf {
+        max-width: 460px;
+        margin: 48px auto;
+        padding: 28px;
+        border-radius: 20px;
+        background: var(--ks-paper-raised);
+        border: 1px dashed var(--border-strong);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .empty-shelf h3 {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 24px;
+        font-weight: 500;
+      }
+
+      .empty-shelf p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--ks-text-muted);
+        line-height: 1.55;
+      }
+
+      /* ── Inline Studio Reader ───────────────────────────────────────────── */
+      .reader-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .reader-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .reader-title-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .reader-filename {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--ks-ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .reader-surface {
+        border-radius: 18px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+
+      /* Image Reader with Click-to-Pin */
+      .image-stage {
+        position: relative;
+        background: var(--ks-paper-deep);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        min-height: 360px;
+      }
+
+      .image-pin-box {
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+        cursor: crosshair;
+        line-height: 0;
+      }
+
+      .image-pin-box img {
+        max-width: 100%;
+        max-height: 62vh;
+        border-radius: 10px;
+        box-shadow: var(--shadow-card);
+        display: block;
+      }
+
+      .pin-dot {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: var(--ks-kinpaku);
+        color: var(--ks-on-gold);
+        border: 2px solid #fff;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        transform: translate(-50%, -50%);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+        cursor: pointer;
+        z-index: 5;
+      }
+
+      .pin-bar {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border-subtle);
+        background: var(--ks-paper);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pin-bar-hint {
+        font-size: 12px;
+        color: var(--ks-text-muted);
+      }
+
+      .pin-item {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 9px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--border);
+      }
+
+      .pin-item input {
+        border: none;
+        background: transparent;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        color: var(--ks-ink);
+        outline: none;
+        width: 100%;
+      }
+
+      .pin-item button {
+        border: none;
+        background: transparent;
+        color: var(--ks-text-faint);
+        cursor: pointer;
+        font-size: 15px;
+      }
+
+      .pin-item button:hover {
+        color: var(--ks-vermilion);
+      }
+
+      /* Document / Markdown Reader */
+      .doc-prose {
+        padding: 26px 30px;
+        font-size: 15px;
+        line-height: 1.68;
+        color: var(--ks-text);
+        max-height: 70vh;
+        overflow-y: auto;
+      }
+
+      .doc-prose h1,
+      .doc-prose h2,
+      .doc-prose h3 {
+        color: var(--ks-ink);
+        margin: 1.2em 0 0.45em;
+        line-height: 1.25;
+      }
+
+      .doc-prose h1:first-child,
+      .doc-prose h2:first-child {
+        margin-top: 0;
+      }
+
+      .doc-prose pre {
+        background: var(--ks-instrument);
+        color: var(--ks-instrument-text);
+        padding: 13px 15px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.55;
+      }
+
+      .doc-prose code {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        background: var(--ks-paper-deep);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      .doc-prose pre code {
+        background: none;
+        padding: 0;
+      }
+
+      .plain-pre {
+        margin: 0;
+        padding: 22px 26px;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 70vh;
+        overflow-y: auto;
+        color: var(--ks-text);
+      }
+
+      /* CSV Table Reader */
+      .table-wrap {
+        max-height: 70vh;
+        overflow: auto;
+      }
+
+      .studio-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .studio-table th {
+        position: sticky;
+        top: 0;
+        background: var(--ks-paper);
+        text-align: left;
+        padding: 10px 13px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ks-text-muted);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .studio-table td {
+        padding: 9px 13px;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--ks-text);
+      }
+
+      .studio-table tr:hover td {
+        background: var(--ks-paper);
+      }
+
+      .embed-frame {
+        width: 100%;
+        height: 72vh;
+        border: 0;
+        display: block;
+        background: #fff;
+      }
+
+      /* ── Right Warm Editorial Conversation Sidebar ──────────────────────── */
+      .chat-panel {
+        border-left: 1px solid var(--border-subtle);
+        background: var(--ks-paper);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .chat-head {
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex: none;
+      }
+
+      .chat-head-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .chat-head-title {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ks-text-faint);
+      }
+
+      .chat-backend-tag {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ks-ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .chat-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .starter-card {
+        padding: 16px;
+        border-radius: 16px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .starter-card h3 {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 21px;
+        font-weight: 500;
+        color: var(--ks-ink);
+      }
+
+      .starter-card p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.52;
+        color: var(--ks-text-muted);
+      }
+
+      .starter-chips {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .starter-chip {
+        appearance: none;
+        text-align: left;
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--ks-paper);
+        color: var(--ks-ink);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          border-color 130ms var(--ease),
+          background 130ms var(--ease);
+      }
+
+      .starter-chip:hover {
+        border-color: var(--ks-kinpaku-rich);
+        background: var(--ks-kinpaku-pale);
+      }
+
+      .msg {
+        max-width: 94%;
+        padding: 12px 14px;
+        border-radius: 15px;
+        border: 1px solid var(--border-subtle);
+        background: var(--ks-paper-raised);
+        box-shadow: var(--shadow-card);
+        font-size: 13.5px;
+        line-height: 1.56;
+        color: var(--ks-ink);
+      }
+
+      .msg--user {
+        align-self: flex-end;
+        background: var(--ks-paper-tint);
+        border-color: oklch(73% 0.14 82 / 0.3);
+      }
+
+      .msg--assistant {
+        align-self: flex-start;
+      }
+
+      .msg-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 5px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ks-text-faint);
+      }
+
+      .msg--user .msg-head {
+        color: var(--ks-kinpaku-deep);
+      }
+
+      .msg-context-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 7px;
+      }
+
+      .msg-tag {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--border);
+        color: var(--ks-text-muted);
+      }
+
+      .msg-body p {
+        margin: 0 0 8px;
+      }
+      .msg-body p:last-child {
+        margin-bottom: 0;
+      }
+      .msg-body ul,
+      .msg-body ol {
+        margin: 0 0 8px;
+        padding-left: 19px;
+      }
+      .msg-body li {
+        margin: 3px 0;
+      }
+      .msg-body h3,
+      .msg-body h4 {
+        margin: 10px 0 4px;
+        font-size: 14px;
+      }
+      .msg-body pre {
+        background: var(--ks-instrument);
+        color: var(--ks-instrument-text);
+        padding: 9px 11px;
+        border-radius: 9px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+      }
+      .msg-body code {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        background: var(--ks-paper-deep);
+        padding: 1px 5px;
+        border-radius: 5px;
+      }
+      .msg-body pre code {
+        background: none;
+        padding: 0;
+      }
+
+      .file-ref-link {
+        appearance: none;
+        border: 1px solid oklch(42% 0.074 186 / 0.35);
+        background: var(--ks-patina-pale);
+        color: var(--ks-patina-ink);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .file-ref-link:hover {
+        background: oklch(89% 0.05 186);
+      }
+
+      .msg-foot {
+        margin-top: 8px;
+        padding-top: 7px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .save-note-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--ks-paper);
+        color: var(--ks-text-muted);
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .save-note-btn:hover {
+        color: var(--ks-ink);
+        border-color: var(--border-strong);
+      }
+
+      .thinking-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--ks-text-muted);
+        font-size: 13px;
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        border: 2px solid var(--border);
+        border-top-color: var(--ks-patina-deep);
+        animation: spin 0.8s linear infinite;
+        flex: none;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Composer */
+      .composer {
+        padding: 12px 16px 15px;
+        border-top: 1px solid var(--border-subtle);
+        background: var(--ks-paper-raised);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        flex: none;
+      }
+
+      .focus-tray {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .focus-tray:empty {
+        display: none;
+      }
+
+      .focus-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--ks-kinpaku-pale);
+        border: 1px solid oklch(73% 0.14 82 / 0.45);
+        color: var(--ks-on-gold);
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .focus-pill button {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        padding: 0;
+        font-size: 13px;
+        line-height: 1;
+      }
+
+      .composer textarea {
+        width: 100%;
+        min-height: 76px;
+        max-height: 180px;
+        resize: vertical;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--ks-paper);
+        color: var(--ks-ink);
+        padding: 10px 12px;
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        line-height: 1.48;
+        outline: none;
+      }
+
+      .composer textarea:focus {
+        border-color: var(--ks-patina-deep);
+        background: var(--ks-paper-raised);
+      }
+
+      .composer-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .composer-hint {
+        font-size: 11.5px;
+        color: var(--ks-text-faint);
+      }
+
+      /* ── Settings Modal ─────────────────────────────────────────────────── */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: oklch(18% 0.01 80 / 0.36);
+        backdrop-filter: blur(5px);
+        display: none;
+        place-items: center;
+        padding: 18px;
+      }
+
+      .modal-backdrop[data-open="true"] {
+        display: grid;
+      }
+
+      .modal {
+        width: min(500px, 100%);
+        max-height: calc(100vh - 36px);
+        overflow-y: auto;
+        border-radius: 20px;
+        background: var(--ks-paper-raised);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-floating);
+        padding: 24px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .modal h2 {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 26px;
+        font-weight: 500;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ks-text-muted);
+      }
+
+      .field input[type="text"],
+      .field input[type="password"] {
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--ks-paper);
+        color: var(--ks-ink);
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        outline: none;
+      }
+
+      .field input:focus {
+        border-color: var(--ks-patina-deep);
+        background: var(--ks-paper-raised);
+      }
+
+      .seg-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .seg-btn {
+        appearance: none;
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--ks-paper);
+        color: var(--ks-text);
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .seg-btn strong {
+        font-size: 13.5px;
+        color: var(--ks-ink);
+      }
+      .seg-btn span {
+        font-size: 11.5px;
+        color: var(--ks-text-muted);
+      }
+
+      .seg-btn[aria-pressed="true"] {
+        border-color: var(--ks-ink);
+        background: var(--ks-kinpaku-pale);
+        box-shadow: 0 0 0 1px var(--ks-ink);
+      }
+
+      .check-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: var(--ks-paper);
+        border: 1px solid var(--border-subtle);
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .check-row input {
+        margin-top: 3px;
+        accent-color: var(--ks-ink);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 24px;
+        z-index: 80;
+        padding: 9px 14px;
+        border-radius: 10px;
+        background: var(--ks-ink);
+        color: var(--ks-paper-raised);
+        font-size: 12.5px;
+        font-weight: 500;
+        box-shadow: var(--shadow-floating);
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition:
+          opacity 180ms var(--ease),
+          transform 180ms var(--ease);
+      }
+
+      .toast[data-show="true"] {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 900px) {
+        .workspace {
+          grid-template-columns: 1fr;
+          grid-template-rows: minmax(0, 1fr) 46vh;
+        }
+        .chat-panel {
+          border-left: 0;
+          border-top: 1px solid var(--border);
+        }
+        .brand-sub,
+        .folder-change-hint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Editorial Banner -->
+    <header class="bar">
+      <div class="brand">
+        <span class="brand-seal" aria-hidden="true"></span>
+        <span class="brand-mark">Lavish</span>
+        <span class="brand-sub">Studio</span>
+      </div>
+
+      <button type="button" class="folder-picker-btn" id="btnPickFolder" title="Open another folder">
+        <span aria-hidden="true">📁</span>
+        <span class="folder-name-text" id="barFolderName">Loading…</span>
+        <span class="folder-change-hint">Switch</span>
+      </button>
+
+      <div class="spacer"></div>
+
+      <button type="button" class="pill-btn" id="btnLighting" title="Switch Day / Sunset lighting">
+        <span id="lightingIcon" aria-hidden="true">☀</span>
+        <span id="lightingLabel">Day</span>
+      </button>
+
+      <button type="button" class="pill-btn" id="btnSettings">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="barBackendLabel">Claude Code</span>
+      </button>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Folder Canvas -->
+      <main class="canvas" id="canvas">
+        <section class="canvas-hero">
+          <div class="canvas-hero-bg" aria-hidden="true">
+            <svg viewBox="0 0 1200 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--horizon-a)" />
+                  <stop offset="55%" stop-color="var(--horizon-b)" />
+                  <stop offset="100%" stop-color="var(--horizon-c)" />
+                </linearGradient>
+              </defs>
+              <rect width="1200" height="220" fill="url(#hGrad)" />
+              <path d="M0 165 Q280 112 600 148 T1200 128 L1200 220 L0 220 Z" fill="var(--hill-1)" opacity="0.42" />
+              <path d="M0 192 Q360 156 760 186 T1200 168 L1200 220 L0 220 Z" fill="var(--hill-2)" opacity="0.32" />
+            </svg>
+          </div>
+
+          <div class="canvas-hero-inner">
+            <div class="hero-top">
+              <div>
+                <h1 class="hero-title" id="heroFolderName">Your Folder</h1>
+                <p class="hero-meta">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="heroStats">Watching live</span>
+                  <span>·</span>
+                  <span id="heroPath" style="font-family: var(--font-mono); font-size: 11.5px"></span>
+                </p>
+              </div>
+              <div class="hero-actions">
+                <input type="file" id="fileUploadInput" multiple hidden />
+                <button type="button" class="btn btn--secondary btn--sm" id="btnAddFiles">+ Add files</button>
+                <button type="button" class="btn btn--primary btn--sm" id="btnAskWholeFolder">Summarize folder</button>
+              </div>
+            </div>
+
+            <div class="filter-row" id="filterRow">
+              <div class="filter-tabs" role="group" aria-label="Filter files">
+                <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="filter-tab" data-filter="image" aria-pressed="false">Images</button>
+                <button type="button" class="filter-tab" data-filter="docs" aria-pressed="false">
+                  Docs &amp; PDFs
+                </button>
+                <button type="button" class="filter-tab" data-filter="notes" aria-pressed="false">Notes</button>
+                <button type="button" class="filter-tab" data-filter="data" aria-pressed="false">Tables</button>
+              </div>
+              <div class="search-box">
+                <input type="search" id="searchInput" placeholder="Search files in folder…" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="canvas-body" id="canvasBody"></div>
+      </main>
+
+      <!-- Right Warm Editorial Conversation Sidebar -->
+      <aside class="chat-panel">
+        <div class="chat-head">
+          <div class="chat-head-left">
+            <span class="chat-head-title">Conversation</span>
+            <span class="chat-backend-tag" id="chatBackendLabel">Claude Code · Reading this folder</span>
+          </div>
+          <button type="button" class="pill-btn" id="btnNewChat" style="height: 28px; font-size: 11.5px">
+            New chat
+          </button>
+        </div>
+
+        <div class="chat-scroll" id="chatScroll"></div>
+
+        <form class="composer" id="chatForm">
+          <div class="focus-tray" id="focusTray"></div>
+          <textarea id="chatInput" placeholder="Ask anything about the stuff in this folder…"></textarea>
+          <div class="composer-foot">
+            <span class="composer-hint" id="composerHint">⌘↵ to send · Drop files on the left</span>
+            <button type="submit" class="btn btn--primary btn--sm" id="btnSend">Send</button>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <!-- Settings Modal -->
+    <div
+      class="modal-backdrop"
+      id="settingsModal"
+      data-open="false"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Studio Settings"
+    >
+      <form class="modal" id="settingsForm">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <h2>Studio Settings</h2>
+          <button type="button" class="pill-btn" id="btnCloseSettings" style="height: 28px">Close</button>
+        </div>
+
+        <div class="field">
+          <label>AI Assistant Backend</label>
+          <div class="seg-row">
+            <button type="button" class="seg-btn" id="segClaude" aria-pressed="true">
+              <strong>Claude Code</strong>
+              <span>Reads PDFs, images &amp; docs natively</span>
+            </button>
+            <button type="button" class="seg-btn" id="segEndpoint" aria-pressed="false">
+              <strong>Local Endpoint</strong>
+              <span>Ollama, vLLM, or any OpenAI API</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="endpointFields" style="display: none; flex-direction: column; gap: 12px">
+          <div class="field">
+            <label for="inputEndpointUrl">Endpoint Base URL</label>
+            <input type="text" id="inputEndpointUrl" placeholder="http://127.0.0.1:11434/v1" />
+          </div>
+          <div class="field">
+            <label for="inputModel">Model Name</label>
+            <div style="display: flex; gap: 8px">
+              <input type="text" id="inputModel" placeholder="e.g. qwen3-32b or llama3.3" style="flex: 1" />
+              <button type="button" class="btn btn--secondary btn--sm" id="btnDetectModels" style="height: 38px">
+                Detect
+              </button>
+            </div>
+            <div id="detectedModels" style="display: flex; flex-wrap: wrap; gap: 6px"></div>
+          </div>
+          <div class="field">
+            <label for="inputApiKey">API Key (optional for local)</label>
+            <input type="password" id="inputApiKey" placeholder="Leave blank if local server needs no key" />
+          </div>
+        </div>
+
+        <div id="claudeFields" style="display: flex; flex-direction: column; gap: 12px">
+          <div class="field">
+            <label for="inputClaudeModel">Claude Model (optional)</label>
+            <input type="text" id="inputClaudeModel" placeholder="Default (leave blank) or sonnet / opus" />
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="checkAllowWrite" />
+            <span>
+              <strong>Let Claude create notes directly in this folder</strong><br />
+              <span style="font-size: 12px; color: var(--ks-text-muted)"
+                >Off by default (read-only). You can always save any reply as a note manually.</span
+              >
+            </span>
+          </label>
+        </div>
+
+        <div class="field" style="border-top: 1px solid var(--border-subtle); padding-top: 14px">
+          <label for="inputFolderPath">Active Folder Path</label>
+          <div style="display: flex; gap: 8px">
+            <input type="text" id="inputFolderPath" style="flex: 1; font-family: var(--font-mono); font-size: 12px" />
+            <button type="button" class="btn btn--secondary btn--sm" id="btnModalPick" style="height: 38px">
+              Choose…
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px">
+          <button type="submit" class="btn btn--primary">Save changes</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        const $ = (sel) => document.querySelector(sel);
+
+        let appState = {
+          rootName: "",
+          rootPath: "",
+          files: [],
+          history: [],
+          config: { backend: "claude", endpointUrl: "", model: "", allowWrite: false },
+          platform: "darwin",
+          filter: "all",
+          search: "",
+          openFile: null, // relPath
+          focused: new Set(),
+          pins: [], // { file, x, y, note }
+          sending: false,
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+          const t = $("#toast");
+          t.textContent = msg;
+          t.dataset.show = "true";
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            t.dataset.show = "false";
+          }, 2400);
+        }
+
+        function esc(s) {
+          return String(s ?? "").replace(
+            /[&<>"']/g,
+            (m) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[m],
+          );
+        }
+
+        function formatBytes(n) {
+          if (n < 1024) return `${n} B`;
+          if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+          return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function formatAge(ms) {
+          const diff = Math.max(0, Date.now() - ms);
+          const mins = Math.floor(diff / 60000);
+          if (mins < 1) return "just now";
+          if (mins < 60) return `${mins}m ago`;
+          const hrs = Math.floor(mins / 60);
+          if (hrs < 24) return `${hrs}h ago`;
+          const days = Math.floor(hrs / 24);
+          if (days < 14) return `${days}d ago`;
+          return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        }
+
+        // Clean lightweight Markdown renderer with clickable file references
+        function renderMarkdown(md) {
+          const knownFiles = new Map();
+          appState.files.forEach((f) => {
+            knownFiles.set(f.relPath.toLowerCase(), f.relPath);
+            knownFiles.set(f.name.toLowerCase(), f.relPath);
+          });
+
+          const codeBlocks = [];
+          let safe = String(md || "").replace(/```[\w-]*\n([\s\S]*?)```/g, (_m, code) => {
+            const idx = codeBlocks.length;
+            codeBlocks.push(`<pre><code>${esc(code.trimEnd())}</code></pre>`);
+            return `@@CODEBLOCK_${idx}@@`;
+          });
+
+          const lines = safe.split("\n");
+          const out = [];
+          let inUl = false;
+          let inOl = false;
+
+          const closeLists = () => {
+            if (inUl) {
+              out.push("</ul>");
+              inUl = false;
+            }
+            if (inOl) {
+              out.push("</ol>");
+              inOl = false;
+            }
+          };
+
+          const inline = (txt) => {
+            let s = esc(txt);
+            s = s.replace(/`([^`]+)`/g, (_m, code) => {
+              const match = knownFiles.get(code.trim().toLowerCase());
+              if (match) {
+                return `<button type="button" class="file-ref-link" data-open-ref="${esc(match)}">${esc(code)}</button>`;
+              }
+              return `<code>${code}</code>`;
+            });
+            s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+            s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+            return s;
+          };
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) {
+              closeLists();
+              continue;
+            }
+            if (/^@@CODEBLOCK_(\d+)@@$/.test(line)) {
+              closeLists();
+              const idx = Number(line.match(/\d+/)[0]);
+              out.push(codeBlocks[idx]);
+              continue;
+            }
+            if (/^###\s+/.test(line)) {
+              closeLists();
+              out.push(`<h4>${inline(line.replace(/^###\s+/, ""))}</h4>`);
+              continue;
+            }
+            if (/^##?\s+/.test(line)) {
+              closeLists();
+              out.push(`<h3>${inline(line.replace(/^##?\s+/, ""))}</h3>`);
+              continue;
+            }
+            if (/^[-*]\s+/.test(line)) {
+              if (inOl) {
+                out.push("</ol>");
+                inOl = false;
+              }
+              if (!inUl) {
+                out.push("<ul>");
+                inUl = true;
+              }
+              out.push(`<li>${inline(line.replace(/^[-*]\s+/, ""))}</li>`);
+              continue;
+            }
+            if (/^\d+\.\s+/.test(line)) {
+              if (inUl) {
+                out.push("</ul>");
+                inUl = false;
+              }
+              if (!inOl) {
+                out.push("<ol>");
+                inOl = true;
+              }
+              out.push(`<li>${inline(line.replace(/^\d+\.\s+/, ""))}</li>`);
+              continue;
+            }
+            closeLists();
+            out.push(`<p>${inline(line)}</p>`);
+          }
+          closeLists();
+          return out.join("");
+        }
+
+        function matchesFilter(file) {
+          if (appState.search) {
+            const q = appState.search.toLowerCase();
+            if (!file.relPath.toLowerCase().includes(q)) return false;
+          }
+          if (appState.filter === "all") return true;
+          if (appState.filter === "image") return file.kind === "image";
+          if (appState.filter === "docs") return file.kind === "pdf" || file.kind === "doc" || file.kind === "html";
+          if (appState.filter === "notes") return file.kind === "markdown" || file.kind === "text";
+          if (appState.filter === "data") return file.kind === "data";
+          return true;
+        }
+
+        function renderHeader() {
+          $("#barFolderName").textContent = appState.rootName || "Choose folder";
+          $("#heroFolderName").textContent = appState.rootName || "Your Folder";
+          $("#heroPath").textContent = appState.rootPath;
+          const count = appState.files.length;
+          $("#heroStats").textContent = `${count} file${count === 1 ? "" : "s"} · Watching live`;
+
+          const isClaude = appState.config.backend === "claude";
+          const backendShort = isClaude
+            ? `Claude Code${appState.config.model ? " · " + appState.config.model : ""}`
+            : `Local · ${appState.config.model || "endpoint"}`;
+          $("#barBackendLabel").textContent = backendShort;
+          $("#chatBackendLabel").textContent = isClaude
+            ? `Claude Code · ${appState.config.allowWrite ? "Can save notes" : "Reading folder"}`
+            : `Local Endpoint · ${appState.config.model || "custom model"}`;
+
+          $("#filterRow").style.display = appState.openFile ? "none" : "flex";
+        }
+
+        function renderFocusTray() {
+          const tray = $("#focusTray");
+          const pills = [];
+          for (const rel of appState.focused) {
+            const name = rel.split("/").pop();
+            pills.push(
+              `<span class="focus-pill"><span>📄 ${esc(name)}</span><button type="button" data-unfocus="${esc(rel)}" aria-label="Remove focus">×</button></span>`,
+            );
+          }
+          if (appState.pins.length) {
+            pills.push(
+              `<span class="focus-pill"><span>📍 ${appState.pins.length} image pin${appState.pins.length === 1 ? "" : "s"}</span><button type="button" id="btnClearPins" aria-label="Clear pins">×</button></span>`,
+            );
+          }
+          tray.innerHTML = pills.join("");
+          tray.querySelectorAll("[data-unfocus]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              appState.focused.delete(btn.dataset.unfocus);
+              renderFocusTray();
+              if (!appState.openFile) renderShelf();
+            });
+          });
+          const clearPins = $("#btnClearPins");
+          if (clearPins) {
+            clearPins.addEventListener("click", () => {
+              appState.pins = [];
+              renderFocusTray();
+              if (appState.openFile) openFileReader(appState.openFile);
+            });
+          }
+        }
+
+        function renderShelf() {
+          const body = $("#canvasBody");
+          const list = appState.files.filter(matchesFilter);
+          if (!list.length) {
+            body.innerHTML = `
+            <div class="empty-shelf">
+              <h3>${appState.files.length ? "No matching files" : "This folder is quiet"}</h3>
+              <p>${
+                appState.files.length
+                  ? "Try clearing your search or switching the filter above."
+                  : "Drop photos, PDFs, Word docs, notes, or spreadsheets anywhere here — or put them in this folder in Finder / Google Drive and they will appear automatically."
+              }</p>
+              ${appState.files.length ? "" : '<button type="button" class="btn btn--primary" id="btnEmptyAdd">+ Add files to folder</button>'}
+            </div>
+          `;
+            const addBtn = $("#btnEmptyAdd");
+            if (addBtn) addBtn.addEventListener("click", () => $("#fileUploadInput").click());
+            return;
+          }
+
+          const cardHtml = (f) => {
+            const isFocused = appState.focused.has(f.relPath);
+            const thumbHtml =
+              f.kind === "image"
+                ? `<img src="/api/file/raw?path=${encodeURIComponent(f.relPath)}&v=${Math.round(f.mtimeMs)}" alt="${esc(f.name)}" loading="lazy" />`
+                : `<div class="file-kind-glyph">
+                 <span class="file-ext-tag" data-kind="${esc(f.kind)}">${esc((f.ext || ".file").slice(1))}</span>
+               </div>`;
+            return `
+            <article class="file-card" data-open="${esc(f.relPath)}" data-focused="${isFocused}">
+              <div class="file-thumb">
+                ${thumbHtml}
+                <button type="button" class="focus-toggle" data-focus="${esc(f.relPath)}">${isFocused ? "✓ In chat" : "+ Focus"}</button>
+              </div>
+              <div class="file-info">
+                <div class="file-name" title="${esc(f.relPath)}">${esc(f.name)}</div>
+                <div class="file-sub">
+                  <span>${formatBytes(f.size)}</span>
+                  <span>${formatAge(f.mtimeMs)}</span>
+                </div>
+              </div>
+            </article>
+          `;
+          };
+
+          const folders = new Map();
+          for (const f of list) {
+            const key = f.folder || "";
+            if (!folders.has(key)) folders.set(key, []);
+            folders.get(key).push(f);
+          }
+
+          const hasSubfolders = folders.size > 1 || (folders.size === 1 && !folders.has(""));
+          if (!hasSubfolders) {
+            body.innerHTML = `<div class="shelf-grid">${list.map(cardHtml).join("")}</div>`;
+          } else {
+            const sortedKeys = [...folders.keys()].sort((a, b) => {
+              if (a === "") return -1;
+              if (b === "") return 1;
+              return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+            });
+            body.innerHTML = sortedKeys
+              .map((key) => {
+                const groupFiles = folders.get(key);
+                const allFocused = groupFiles.every((f) => appState.focused.has(f.relPath));
+                return `
+              <section class="shelf-group">
+                <div class="shelf-group-head">
+                  <span class="shelf-group-title">
+                    <span>${key ? `📁 ${esc(key)}/` : "📄 Top level"}</span>
+                    <span class="shelf-group-count">${groupFiles.length} file${groupFiles.length === 1 ? "" : "s"}</span>
+                  </span>
+                  <button type="button" class="shelf-group-focus" data-focus-group="${esc(key)}">${allFocused ? "✓ Folder in chat" : "+ Focus folder"}</button>
+                </div>
+                <div class="shelf-grid">${groupFiles.map(cardHtml).join("")}</div>
+              </section>
+            `;
+              })
+              .join("");
+          }
+
+          body.querySelectorAll("[data-focus-group]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const key = btn.dataset.focusGroup;
+              const groupFiles = folders.get(key) || [];
+              const allFocused = groupFiles.every((f) => appState.focused.has(f.relPath));
+              groupFiles.forEach((f) => {
+                if (allFocused) appState.focused.delete(f.relPath);
+                else appState.focused.add(f.relPath);
+              });
+              renderFocusTray();
+              renderShelf();
+            });
+          });
+
+          body.querySelectorAll("[data-focus]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const rel = btn.dataset.focus;
+              if (appState.focused.has(rel)) appState.focused.delete(rel);
+              else appState.focused.add(rel);
+              renderFocusTray();
+              renderShelf();
+            });
+          });
+
+          body.querySelectorAll("[data-open]").forEach((card) => {
+            card.addEventListener("click", () => openFileReader(card.dataset.open));
+          });
+        }
+
+        async function openFileReader(relPath) {
+          const file = appState.files.find((f) => f.relPath === relPath);
+          if (!file) {
+            appState.openFile = null;
+            renderHeader();
+            renderShelf();
+            return;
+          }
+          appState.openFile = relPath;
+          renderHeader();
+          const body = $("#canvasBody");
+          const isFocused = appState.focused.has(relPath);
+          const rawUrl = `/api/file/raw?path=${encodeURIComponent(relPath)}&v=${Math.round(file.mtimeMs)}`;
+
+          body.innerHTML = `
+          <div class="reader-wrap">
+            <div class="reader-bar">
+              <div class="reader-title-group">
+                <button type="button" class="btn btn--secondary btn--sm" id="btnBackShelf">← All files</button>
+                <span class="reader-filename" title="${esc(file.relPath)}">${esc(file.name)}</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn--secondary btn--sm" id="btnToggleReaderFocus">${isFocused ? "✓ Focused in chat" : "+ Focus in chat"}</button>
+                <a class="btn btn--secondary btn--sm" href="${rawUrl}" target="_blank" rel="noopener" style="text-decoration:none;">Open raw ↗</a>
+              </div>
+            </div>
+            <div class="reader-surface" id="readerSurface">
+              <div style="padding:36px;text-align:center;color:var(--ks-text-muted);">Loading preview…</div>
+            </div>
+          </div>
+        `;
+
+          $("#btnBackShelf").addEventListener("click", () => {
+            appState.openFile = null;
+            renderHeader();
+            renderShelf();
+          });
+
+          $("#btnToggleReaderFocus").addEventListener("click", () => {
+            if (appState.focused.has(relPath)) appState.focused.delete(relPath);
+            else appState.focused.add(relPath);
+            renderFocusTray();
+            $("#btnToggleReaderFocus").textContent = appState.focused.has(relPath)
+              ? "✓ Focused in chat"
+              : "+ Focus in chat";
+          });
+
+          const surface = $("#readerSurface");
+
+          if (file.kind === "image") {
+            renderImagePinReader(surface, file, rawUrl);
+            return;
+          }
+          if (file.kind === "pdf") {
+            surface.innerHTML = `<iframe class="embed-frame" src="${rawUrl}" title="${esc(file.name)}"></iframe>`;
+            return;
+          }
+          if (file.kind === "html") {
+            surface.innerHTML = `<iframe class="embed-frame" sandbox="allow-scripts allow-forms" src="${rawUrl}" title="${esc(file.name)}"></iframe>`;
+            return;
+          }
+
+          try {
+            const res = await fetch(`/api/file/preview?path=${encodeURIComponent(relPath)}`);
+            const data = await res.json();
+            if (data.kind === "data" && Array.isArray(data.rows) && data.rows.length) {
+              const [head, ...rest] = data.rows;
+              surface.innerHTML = `
+              <div class="table-wrap">
+                <table class="studio-table">
+                  <thead><tr>${head.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+                  <tbody>${rest.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+                </table>
+              </div>
+            `;
+            } else if (data.readable && file.kind === "markdown") {
+              surface.innerHTML = `<div class="doc-prose">${renderMarkdown(data.text)}</div>`;
+            } else if (data.readable) {
+              surface.innerHTML = `<pre class="plain-pre">${esc(data.text)}</pre>`;
+            } else {
+              surface.innerHTML = `
+              <div style="padding:36px;text-align:center;color:var(--ks-text-muted);">
+                <p style="margin:0 0 12px;">Inline preview isn't built for <code>${esc(file.ext || "this file type")}</code> yet — Claude Code can still inspect it if you ask in chat.</p>
+                <a class="btn btn--secondary btn--sm" href="${rawUrl}" target="_blank" style="text-decoration:none;">Download / Open file</a>
+              </div>
+            `;
+            }
+          } catch (err) {
+            surface.innerHTML = `<div style="padding:28px;color:var(--ks-vermilion);">Could not load preview: ${esc(err.message)}</div>`;
+          }
+        }
+
+        function renderImagePinReader(surface, file, rawUrl) {
+          const filePins = appState.pins.filter((p) => p.file === file.relPath);
+          surface.innerHTML = `
+          <div class="image-stage">
+            <div class="image-pin-box" id="imagePinBox">
+              <img src="${rawUrl}" alt="${esc(file.name)}" />
+              ${filePins
+                .map(
+                  (p, i) => `
+                <button type="button" class="pin-dot" style="left:${p.x}%;top:${p.y}%;" data-rm-pin="${i}" title="Click to remove pin">${i + 1}</button>
+              `,
+                )
+                .join("")}
+            </div>
+          </div>
+          <div class="pin-bar">
+            <span class="pin-bar-hint">Click anywhere on the image to drop a numbered pin and ask about that exact spot in chat.</span>
+            ${filePins
+              .map(
+                (p, i) => `
+              <div class="pin-item">
+                <span style="width:20px;height:20px;border-radius:999px;background:var(--ks-kinpaku);color:var(--ks-on-gold);font-family:var(--font-mono);font-size:11px;font-weight:700;display:grid;place-items:center;">${i + 1}</span>
+                <input type="text" value="${esc(p.note)}" placeholder="Ask about spot #${i + 1}…" data-pin-edit="${i}" />
+                <button type="button" data-rm-pin="${i}" aria-label="Remove pin">×</button>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+        `;
+
+          const box = $("#imagePinBox");
+          box.addEventListener("click", (e) => {
+            if (e.target.closest("[data-rm-pin]")) return;
+            const rect = box.getBoundingClientRect();
+            const x = Math.max(3, Math.min(97, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+            const y = Math.max(3, Math.min(97, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+            appState.pins.push({ file: file.relPath, x, y, note: "" });
+            appState.focused.add(file.relPath);
+            renderFocusTray();
+            renderImagePinReader(surface, file, rawUrl);
+            const inputs = surface.querySelectorAll("[data-pin-edit]");
+            if (inputs.length) inputs[inputs.length - 1].focus();
+          });
+
+          surface.querySelectorAll("[data-pin-edit]").forEach((inp) => {
+            inp.addEventListener("input", () => {
+              const fp = appState.pins.filter((p) => p.file === file.relPath);
+              fp[Number(inp.dataset.pinEdit)].note = inp.value;
+            });
+          });
+
+          surface.querySelectorAll("[data-rm-pin]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const fp = appState.pins.filter((p) => p.file === file.relPath);
+              const target = fp[Number(btn.dataset.rmPin)];
+              const realIdx = appState.pins.indexOf(target);
+              if (realIdx !== -1) appState.pins.splice(realIdx, 1);
+              renderFocusTray();
+              renderImagePinReader(surface, file, rawUrl);
+            });
+          });
+        }
+
+        function renderChat() {
+          const scroll = $("#chatScroll");
+          if (!appState.history.length && !appState.sending) {
+            scroll.innerHTML = `
+            <div class="starter-card">
+              <h3>Talk with your folder</h3>
+              <p>Everything on the left is live context. Ask a general question, click <strong>+ Focus</strong> on specific files, or click an image to point at a detail.</p>
+              <div class="starter-chips">
+                <button type="button" class="starter-chip" data-starter="What's in this folder? Give me a clear, friendly overview of everything here.">What's in this folder? Give me a clear overview.</button>
+                <button type="button" class="starter-chip" data-starter="Compare the main options or documents in this folder and help me decide.">Compare the options here and help me decide.</button>
+                <button type="button" class="starter-chip" data-starter="Pull out all key dates, numbers, costs, or open questions across these files.">Pull out key dates, numbers, and open questions.</button>
+                <button type="button" class="starter-chip" data-starter="Draft a clean, concise summary note of this folder that I can share.">Draft a clean summary note I can share.</button>
+              </div>
+            </div>
+          `;
+            scroll.querySelectorAll("[data-starter]").forEach((btn) => {
+              btn.addEventListener("click", () => sendMessage(btn.dataset.starter));
+            });
+            return;
+          }
+
+          const blocks = appState.history.map((m, idx) => {
+            const isUser = m.role === "user";
+            const ctxTags = [];
+            if (m.focusedFiles?.length) {
+              m.focusedFiles.forEach((f) => ctxTags.push(`<span class="msg-tag">📄 ${esc(f.split("/").pop())}</span>`));
+            }
+            if (m.pins?.length) {
+              ctxTags.push(`<span class="msg-tag">📍 ${m.pins.length} pin${m.pins.length === 1 ? "" : "s"}</span>`);
+            }
+            return `
+            <article class="msg msg--${isUser ? "user" : "assistant"}">
+              <div class="msg-head">
+                <span>${isUser ? "You" : esc(m.backend === "endpoint" ? m.model || "Local AI" : "Claude")}</span>
+                <span>${new Date(m.ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+              </div>
+              ${ctxTags.length ? `<div class="msg-context-tags">${ctxTags.join("")}</div>` : ""}
+              <div class="msg-body">${isUser ? `<p>${esc(m.content).replace(/\n/g, "<br />")}</p>` : renderMarkdown(m.content)}</div>
+              ${!isUser ? `<div class="msg-foot"><button type="button" class="save-note-btn" data-save-idx="${idx}">Save to folder as note</button></div>` : ""}
+            </article>
+          `;
+          });
+
+          if (appState.sending) {
+            blocks.push(`
+            <article class="msg msg--assistant">
+              <div class="thinking-row">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Reading your folder and thinking…</span>
+              </div>
+            </article>
+          `);
+          }
+
+          scroll.innerHTML = blocks.join("");
+          scroll.scrollTop = scroll.scrollHeight;
+
+          scroll.querySelectorAll("[data-open-ref]").forEach((btn) => {
+            btn.addEventListener("click", () => openFileReader(btn.dataset.openRef));
+          });
+
+          scroll.querySelectorAll("[data-save-idx]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const msg = appState.history[Number(btn.dataset.saveIdx)];
+              if (!msg) return;
+              const title = `${appState.rootName || "Folder"} Summary`;
+              const res = await fetch("/api/notes/save", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ title, content: msg.content }),
+              });
+              const data = await res.json();
+              if (data.ok) showToast(`Saved ${data.relPath} to folder`);
+              else showToast(data.error || "Could not save note");
+            });
+          });
+        }
+
+        async function sendMessage(text) {
+          const message = String(text || "").trim();
+          if (!message || appState.sending) return;
+
+          const focusedFiles = [...appState.focused];
+          const pins = appState.pins.map((p) => ({ ...p }));
+
+          appState.sending = true;
+          $("#btnSend").disabled = true;
+          appState.history.push({ role: "user", content: message, focusedFiles, pins, ts: Date.now() });
+          appState.pins = [];
+          renderFocusTray();
+          renderChat();
+
+          try {
+            const res = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ message, focusedFiles, pins }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+            appState.history.push(data.message);
+          } catch (err) {
+            appState.history.push({
+              role: "assistant",
+              content: `**Couldn't get a reply:** ${err.message}`,
+              ts: Date.now(),
+            });
+          } finally {
+            appState.sending = false;
+            $("#btnSend").disabled = false;
+            renderChat();
+          }
+        }
+
+        async function uploadFiles(fileList) {
+          const files = [...fileList];
+          if (!files.length) return;
+          showToast(`Adding ${files.length} file${files.length === 1 ? "" : "s"}…`);
+          const payload = [];
+          for (const f of files) {
+            const buf = await f.arrayBuffer();
+            let binary = "";
+            const bytes = new Uint8Array(buf);
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+              binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+            }
+            payload.push({ name: f.name, base64: btoa(binary) });
+          }
+          const res = await fetch("/api/files/upload", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ files: payload }),
+          });
+          const data = await res.json();
+          if (data.ok) showToast(`Added ${data.saved.length} file${data.saved.length === 1 ? "" : "s"} to folder`);
+          else showToast(data.error || "Upload failed");
+        }
+
+        // Settings modal
+        function openSettings() {
+          const cfg = appState.config;
+          const isClaude = cfg.backend === "claude";
+          $("#segClaude").setAttribute("aria-pressed", String(isClaude));
+          $("#segEndpoint").setAttribute("aria-pressed", String(!isClaude));
+          $("#claudeFields").style.display = isClaude ? "flex" : "none";
+          $("#endpointFields").style.display = isClaude ? "none" : "flex";
+          $("#inputEndpointUrl").value = cfg.endpointUrl || "";
+          $("#inputModel").value = cfg.backend === "endpoint" ? cfg.model || "" : "";
+          $("#inputClaudeModel").value = cfg.backend === "claude" ? cfg.model || "" : "";
+          $("#inputApiKey").value = "";
+          $("#checkAllowWrite").checked = Boolean(cfg.allowWrite);
+          $("#inputFolderPath").value = appState.rootPath || "";
+          $("#settingsModal").dataset.open = "true";
+        }
+
+        $("#btnSettings").addEventListener("click", openSettings);
+        $("#btnCloseSettings").addEventListener("click", () => {
+          $("#settingsModal").dataset.open = "false";
+        });
+        $("#settingsModal").addEventListener("click", (e) => {
+          if (e.target === $("#settingsModal")) $("#settingsModal").dataset.open = "false";
+        });
+
+        $("#segClaude").addEventListener("click", () => {
+          $("#segClaude").setAttribute("aria-pressed", "true");
+          $("#segEndpoint").setAttribute("aria-pressed", "false");
+          $("#claudeFields").style.display = "flex";
+          $("#endpointFields").style.display = "none";
+        });
+
+        $("#segEndpoint").addEventListener("click", () => {
+          $("#segClaude").setAttribute("aria-pressed", "false");
+          $("#segEndpoint").setAttribute("aria-pressed", "true");
+          $("#claudeFields").style.display = "none";
+          $("#endpointFields").style.display = "flex";
+        });
+
+        $("#btnDetectModels").addEventListener("click", async () => {
+          const url = $("#inputEndpointUrl").value.trim();
+          const box = $("#detectedModels");
+          box.innerHTML = '<span style="font-size:12px;color:var(--ks-text-faint);">Checking endpoint…</span>';
+          const res = await fetch(`/api/endpoint/models?url=${encodeURIComponent(url)}`);
+          const data = await res.json();
+          if (data.models?.length) {
+            box.innerHTML = data.models
+              .slice(0, 12)
+              .map(
+                (m) =>
+                  `<button type="button" class="pill-btn" style="height:26px;font-size:11px;font-family:var(--font-mono);" data-pick-model="${esc(m)}">${esc(m)}</button>`,
+              )
+              .join("");
+            box.querySelectorAll("[data-pick-model]").forEach((b) => {
+              b.addEventListener("click", () => {
+                $("#inputModel").value = b.dataset.pickModel;
+              });
+            });
+          } else {
+            box.innerHTML = `<span style="font-size:12px;color:var(--ks-vermilion);">${esc(data.error || "No models found at that URL.")}</span>`;
+          }
+        });
+
+        $("#settingsForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const isClaude = $("#segClaude").getAttribute("aria-pressed") === "true";
+          const nextFolder = $("#inputFolderPath").value.trim();
+          if (nextFolder && nextFolder !== appState.rootPath) {
+            const fr = await fetch("/api/folder/set", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ path: nextFolder }),
+            });
+            const fd = await fr.json();
+            if (!fr.ok) {
+              showToast(fd.error || "Invalid folder");
+              return;
+            }
+            appState.rootName = fd.rootName;
+            appState.rootPath = fd.rootPath;
+            appState.files = fd.files;
+            appState.history = [];
+            appState.openFile = null;
+            appState.focused.clear();
+            appState.pins = [];
+          }
+
+          const payload = {
+            backend: isClaude ? "claude" : "endpoint",
+            endpointUrl: $("#inputEndpointUrl").value.trim(),
+            model: isClaude ? $("#inputClaudeModel").value.trim() : $("#inputModel").value.trim(),
+            allowWrite: $("#checkAllowWrite").checked,
+          };
+          const keyVal = $("#inputApiKey").value.trim();
+          if (keyVal) payload.apiKey = keyVal;
+
+          const cr = await fetch("/api/config", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const cd = await cr.json();
+          if (cd.ok) appState.config = cd.config;
+          $("#settingsModal").dataset.open = "false";
+          renderHeader();
+          renderFocusTray();
+          renderShelf();
+          renderChat();
+          showToast("Settings saved");
+        });
+
+        async function pickNativeFolder() {
+          showToast("Opening Finder folder picker…");
+          const res = await fetch("/api/folder/pick", { method: "POST" });
+          const data = await res.json();
+          if (data.cancelled) return;
+          if (!res.ok) {
+            showToast(data.error || "Could not pick folder");
+            openSettings();
+            return;
+          }
+          appState.rootName = data.rootName;
+          appState.rootPath = data.rootPath;
+          appState.files = data.files;
+          appState.history = [];
+          appState.openFile = null;
+          appState.focused.clear();
+          appState.pins = [];
+          renderHeader();
+          renderFocusTray();
+          renderShelf();
+          renderChat();
+          showToast(`Opened ${data.rootName}`);
+        }
+
+        $("#btnPickFolder").addEventListener("click", pickNativeFolder);
+        $("#btnModalPick").addEventListener("click", async () => {
+          $("#settingsModal").dataset.open = "false";
+          await pickNativeFolder();
+        });
+
+        $("#btnLighting").addEventListener("click", () => {
+          const html = document.documentElement;
+          const next = html.dataset.lighting === "day" ? "sunset" : "day";
+          html.dataset.lighting = next;
+          $("#lightingIcon").textContent = next === "day" ? "☀" : "◐";
+          $("#lightingLabel").textContent = next === "day" ? "Day" : "Sunset";
+        });
+
+        $("#btnAddFiles").addEventListener("click", () => $("#fileUploadInput").click());
+        $("#fileUploadInput").addEventListener("change", (e) => {
+          uploadFiles(e.target.files);
+          e.target.value = "";
+        });
+
+        $("#btnAskWholeFolder").addEventListener("click", () => {
+          sendMessage(
+            "Give me a clear, well-organized summary of everything in this folder and highlight anything that stands out or needs a decision.",
+          );
+        });
+
+        $("#btnNewChat").addEventListener("click", async () => {
+          await fetch("/api/chat/reset", { method: "POST" });
+          appState.history = [];
+          appState.pins = [];
+          renderFocusTray();
+          renderChat();
+          showToast("Started a fresh conversation");
+        });
+
+        document.querySelectorAll(".filter-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            appState.filter = tab.dataset.filter;
+            document.querySelectorAll(".filter-tab").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+            renderShelf();
+          });
+        });
+
+        $("#searchInput").addEventListener("input", (e) => {
+          appState.search = e.target.value.trim();
+          renderShelf();
+        });
+
+        $("#chatForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = $("#chatInput");
+          const val = inp.value;
+          if (!val.trim()) return;
+          inp.value = "";
+          sendMessage(val);
+        });
+
+        $("#chatInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey || !e.shiftKey)) {
+            e.preventDefault();
+            $("#chatForm").requestSubmit();
+          }
+        });
+
+        // Drag and drop onto canvas
+        const canvas = $("#canvas");
+        let dragDepth = 0;
+        canvas.addEventListener("dragenter", (e) => {
+          if (e.dataTransfer?.types?.includes("Files")) {
+            dragDepth++;
+            canvas.classList.add("is-dropping");
+          }
+        });
+        canvas.addEventListener("dragover", (e) => {
+          if (e.dataTransfer?.types?.includes("Files")) e.preventDefault();
+        });
+        canvas.addEventListener("dragleave", () => {
+          dragDepth = Math.max(0, dragDepth - 1);
+          if (!dragDepth) canvas.classList.remove("is-dropping");
+        });
+        canvas.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dragDepth = 0;
+          canvas.classList.remove("is-dropping");
+          if (e.dataTransfer?.files?.length) uploadFiles(e.dataTransfer.files);
+        });
+
+        // Live WebSocket watcher for folder changes
+        function connectWs() {
+          const proto = location.protocol === "https:" ? "wss:" : "ws:";
+          const ws = new WebSocket(`${proto}//${location.host}/ws`);
+          ws.addEventListener("message", (ev) => {
+            try {
+              const msg = JSON.parse(ev.data);
+              if (msg.type === "files") {
+                appState.rootName = msg.rootName;
+                appState.rootPath = msg.rootPath;
+                appState.files = msg.files;
+                renderHeader();
+                if (!appState.openFile) renderShelf();
+              }
+            } catch {}
+          });
+          ws.addEventListener("close", () => setTimeout(connectWs, 2000));
+        }
+
+        async function boot() {
+          const res = await fetch("/api/state");
+          const data = await res.json();
+          appState.rootName = data.rootName;
+          appState.rootPath = data.rootPath;
+          appState.files = data.files || [];
+          appState.history = data.history || [];
+          appState.config = data.config || appState.config;
+          appState.platform = data.platform || "darwin";
+          renderHeader();
+          renderFocusTray();
+          renderShelf();
+          renderChat();
+          connectWs();
+        }
+
+        boot();
+      })();
+    </script>
+  </body>
+</html>
